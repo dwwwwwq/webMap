@@ -29,40 +29,48 @@ let isGeneratingCity = false;
 let selectedPopulation = 0;
 let selectedPopulationRatio = 0;
 
-// 2. Create nine map pieces
-for (let i = 1; i <= 9; i++) {
-    const img = document.createElement("img");
-    const number = String(i).padStart(2, "0");
 
-    img.src = "images/map" + number + ".png";
+// ========================================
+// CREATE NINE GEOGRAPHIC FEATURE PIECES
+// ========================================
+
+for (let i = 1; i <= 9; i++) {
+
+    const img = document.createElement("img");
+
     img.className = "piece";
 
+    img.alt = "";
+
+    img.style.display = "none";
+
+    img.draggable = false;
+
     map.appendChild(img);
+
     pieces.push(img);
 
-    const numberLabel = document.createElement("span");
+
+    // Preserve number label for compatibility
+
+    const numberLabel =
+        document.createElement("span");
+
     numberLabel.innerText = i;
+
     numberLabel.className = "numberLabel";
 
+    numberLabel.style.display = "none";
+
     map.appendChild(numberLabel);
+
     img.numberLabel = numberLabel;
+
 }
-
-// 3. Create nineteen original line images
-for (let i = 1; i <= 19; i++) {
-    const img = document.createElement("img");
-    const number = String(i).padStart(2, "0");
-
-    img.src = "images/line" + number + ".png";
-    img.className = "line";
-
-    map.appendChild(img);
-    lines.push(img);
-}
-
 // ========================================
 // FIXED DISTRICT POSITIONS
 // ========================================
+
 
 const fixedDistrictPositions = [
     { x: 36, y: 20 }, // 01 Residential
@@ -593,6 +601,14 @@ function updatePlaceDescription() {
 
 function updateCityInfo() {
 
+    const infoPanel = document.getElementById("cityInfo");
+
+    infoPanel.classList.remove("infoFadeIn");
+
+    void infoPanel.offsetWidth;
+
+    infoPanel.classList.add("infoFadeIn");
+
     if (!cityEnvironment || !currentSettlement) return;
 
     const formatNumber = number =>
@@ -642,16 +658,115 @@ function updateCityInfo() {
     updatePlaceDescription();
 }
 
+// ========================================
+// GEOGRAPHIC FEATURE VALUE FORMAT
+// ========================================
+
+function formatGeographicFeatureValue(metric, value) {
+
+    if (!Number.isFinite(value)) {
+        return "—";
+    }
+
+    switch (metric) {
+
+        case "illumination":
+            return value.toFixed(2) + " MJ/m²/day";
+
+        case "daylight":
+        case "seasonality":
+            return value.toFixed(2) + " h";
+
+        case "temperature":
+            return value.toFixed(2) + " °C";
+
+        case "precipitation":
+            return Math.round(value)
+                .toLocaleString("en-US") + " mm/year";
+
+        case "aridity":
+        case "moisture":
+            return value.toFixed(2);
+
+        case "relief":
+        case "elevation":
+            return Math.round(value)
+                .toLocaleString("en-US") + " m";
+
+        case "isolation":
+            return value.toFixed(2) + " km";
+
+        case "density":
+            return value.toLocaleString("en-US")
+                + " settlements";
+
+        case "linearity":
+            return value.toFixed(3);
+
+        case "population":
+            return value.toLocaleString("en-US")
+                + " residents";
+
+        case "latitude":
+            return value.toFixed(2) + "°";
+
+        default:
+            return value.toFixed(2);
+
+    }
+
+}
 
 
 // ========================================
-// GEOGRAPHIC KEYWORD TOOLTIP
+// GEOGRAPHIC FEATURE METRIC LABELS
 // ========================================
 
+const geographicFeatureMetricLabels = {
 
-// ========================================
-// GEOGRAPHIC KEYWORD TOOLTIP
-// ========================================
+    illumination:
+        "Annual mean potential solar radiation",
+
+    daylight:
+        "Daylight duration today (UTC date)",
+
+    seasonality:
+        "Annual variation in daylight duration",
+
+    temperature:
+        "Annual average temperature",
+
+    precipitation:
+        "Annual precipitation",
+
+    aridity:
+        "Estimated aridity index",
+
+    moisture:
+        "Estimated climatic moisture index",
+
+    relief:
+        "Local elevation range",
+
+    elevation:
+        "Elevation above sea level",
+
+    isolation:
+        "Distance to nearest recorded settlement",
+
+    density:
+        "Recorded settlements within 25 km",
+
+    linearity:
+        "Spatial linearity index (0–1)",
+
+    population:
+        "Total population",
+
+    latitude:
+        "Absolute latitude"
+
+};
 
 function initializeDistrictTooltips() {
 
@@ -659,159 +774,205 @@ function initializeDistrictTooltips() {
         document.getElementById("districtTooltip");
 
     const categoryNames = {
-        position: "Global Position",
+
+        light: "Light",
+
+        season: "Seasonality",
+
+        temperature: "Climate",
+
+        water: "Climate",
+
         terrain: "Topography",
-        climate: "Climate",
-        ecology: "Ecology",
-        settlement: "Human Settlements"
+
+        elevation: "Elevation",
+
+        spatial: "Spatial Distribution",
+
+        settlement: "Human Settlements",
+
+        position: "Global Position"
+
     };
+
+
+    // Position tooltip near the cursor
+
+    function positionTooltip(event) {
+
+        const padding = 12;
+
+        const tooltipWidth =
+            tooltip.offsetWidth;
+
+        const tooltipHeight =
+            tooltip.offsetHeight;
+
+        const left = Math.min(
+
+            event.clientX + 18,
+
+            window.innerWidth -
+            tooltipWidth -
+            padding
+
+        );
+
+        const top = Math.min(
+
+            event.clientY + 18,
+
+            window.innerHeight -
+            tooltipHeight -
+            padding
+
+        );
+
+        tooltip.style.left =
+            Math.max(padding, left) + "px";
+
+        tooltip.style.top =
+            Math.max(padding, top) + "px";
+
+    }
+
+
+    // Add hover interaction to every piece
 
     pieces.forEach((piece, index) => {
 
-        piece.addEventListener("mouseenter", () => {
+        piece.addEventListener(
+            "mouseenter",
+            event => {
 
-            if (isGeneratingCity) return;
+                if (
+                    isGeneratingCity ||
+                    journeyCompleted
+                ) {
+                    return;
+                }
 
-            const keyword =
-                activeGeographicKeywords[index];
+                const keyword =
+                    activeGeographicKeywords[index];
 
-            if (!keyword) return;
+                if (!keyword) {
+                    return;
+                }
 
-            const details =
-                keywordDescriptions[keyword.id];
 
-            if (!details) return;
+                // Format feature value
 
-            const relativeLevel =
-                getKeywordRelativeLevel(keyword.score);
+                const displayValue =
+                    formatGeographicFeatureValue(
 
-            // Display physical values when available
+                        keyword.metric,
 
-            
-            const hasValue =
-            Number.isFinite(keyword.rawValue) ||
-            typeof keyword.rawValue === "string";
+                        keyword.rawValue
 
-            let displayValue = "";
+                    );
 
-            if (hasValue) {
 
-            if (typeof details.format === "function") {
+                const metricLabel =
+                    geographicFeatureMetricLabels[
+                        keyword.metric
+                    ] || "";
 
-                displayValue = details.format(keyword.rawValue);
 
-            } else if (typeof keyword.rawValue === "number") {
+                const categoryName =
+                    categoryNames[keyword.category]
+                    || "Geographic Feature";
 
-                displayValue = keyword.rawValue.toLocaleString(
-                    "en-US",
-                    {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }
-                );
 
-            } else {
+                // Generate tooltip content
 
-                displayValue = keyword.rawValue;
+                tooltip.innerHTML = `
+
+                    <div class="tooltipLabel">
+
+                        ${categoryName.toUpperCase()}
+                        /
+                        ${String(index + 1).padStart(2, "0")}
+
+                    </div>
+
+
+                    <div class="tooltipTitle">
+
+                        ${keyword.name}
+
+                    </div>
+
+
+                    <div class="keywordMainValue">
+
+                        ${displayValue}
+
+                    </div>
+
+
+                    <div class="keywordValueUnit">
+
+                        ${metricLabel}
+
+                    </div>
+
+
+                    <div class="keywordDescription">
+
+                        ${keyword.description}
+
+                    </div>
+
+
+                    <div class="keywordAction">
+
+                        Click to explore another
+                        settlement sharing this feature.
+
+                    </div>
+
+                `;
+
+
+                tooltip.style.display = "block";
+
+                positionTooltip(event);
+
             }
+        );
+
+
+        // Follow the cursor
+
+        piece.addEventListener(
+            "mousemove",
+            event => {
+
+                if (
+                    tooltip.style.display === "block"
+                ) {
+
+                    positionTooltip(event);
+
+                }
+
             }
-
-            const valueHTML = hasValue
-            ? `
-                <div class="keywordMainValue">
-                    ${displayValue}
-                </div>
-
-                ${typeof details.format !== "function" &&
-                typeof keyword.rawValue === "number"
-                    ? `<div class="keywordValueUnit">
-                        ${keyword.name} index
-                    </div>`
-                    : ""}
-            `
-            : "";
+        );
 
 
-            // Display relative level and indicator
+        // Hide when leaving the image
 
-            const relativeHTML = relativeLevel
-                ? `
-                    <div class="tooltipRow">
-                        <span>Relative level</span>
-                        <span>${relativeLevel}</span>
-                    </div>
+        piece.addEventListener(
+            "mouseleave",
+            () => {
 
-                    <div class="keywordLevelTrack">
-                        <div class="keywordLevelFill"
-                            style="width: ${keyword.score}%">
-                        </div>
-                    </div>
-                `
-                : "";
+                tooltip.style.display = "none";
 
-            tooltip.innerHTML = `
+            }
+        );
 
-                <div class="tooltipLabel">
-                    ${categoryNames[keyword.category]} /
-                    ${String(index + 1).padStart(2, "0")}
-                </div>
-
-                <div class="tooltipTitle">
-                    ${keyword.name}
-                </div>
-
-                ${valueHTML}
-
-                <div class="keywordDescription">
-                    ${details.description}
-                </div>
-
-                ${relativeHTML ? `
-                    <div class="keywordData">
-                        ${relativeHTML}
-                    </div>
-                ` : ""}
-
-                <div class="keywordAction">
-                    ${details.action}
-                </div>
-
-            `;
-
-            tooltip.style.display = "block";
-        });
-
-
-        piece.addEventListener("mousemove", event => {
-
-            const padding = 12;
-
-            const tooltipWidth = tooltip.offsetWidth;
-            const tooltipHeight = tooltip.offsetHeight;
-
-            const left = Math.min(
-                event.clientX + 18,
-                window.innerWidth - tooltipWidth - padding
-            );
-
-            const top = Math.min(
-                event.clientY + 18,
-                window.innerHeight - tooltipHeight - padding
-            );
-
-            tooltip.style.left =
-                Math.max(padding, left) + "px";
-
-            tooltip.style.top =
-                Math.max(padding, top) + "px";
-        });
-
-
-        piece.addEventListener("mouseleave", () => {
-
-            tooltip.style.display = "none";
-        });
     });
+
 }
 
 
@@ -2652,38 +2813,124 @@ function selectGeographicKeywords(
 
 let activeGeographicKeywords = [];
 
+// ========================================
+// GEOGRAPHIC FEATURE PIECE SIZE
+// ========================================
+
+const minFeatureSize = 160;
+const maxFeatureSize = 280;
+
+function calculateGeographicFeatureSize(feature) {
+
+    const score =
+        getGeographicFeatureStrength(feature);
+
+    const normalized = Math.max(
+        0,
+        Math.min(1, (score - 60) / 40)
+    );
+
+    const size =
+        minFeatureSize +
+        normalized *
+        (maxFeatureSize - minFeatureSize);
+
+    return Math.round(size);
+
+}
+
 function updateGeographicKeywordPieces(
     previousKeywordId = null
 ) {
 
-    if (!keywordDatabaseReady || !currentSettlement) {
+    if (
+        !geographicFeatureIndexReady ||
+        !currentSettlement
+    ) {
         return;
     }
 
     activeGeographicKeywords =
-        selectGeographicKeywords(
+        selectGeographicFeatures(
             currentSettlement,
             previousKeywordId
         );
 
-    if (activeGeographicKeywords.length !== pieces.length) {
-        console.error("Keyword count does not match pieces");
-        return;
-    }
+
+    // Update the nine map pieces
 
     pieces.forEach((piece, index) => {
 
-        const keyword = activeGeographicKeywords[index];
+        const feature =
+            activeGeographicKeywords[index];
 
-        piece.dataset.keywordId = keyword.id;
 
-        piece.alt = keyword.name;
+        // Hide unused pieces
+
+        if (!feature) {
+
+            piece.style.display = "none";
+
+            piece.style.pointerEvents = "none";
+
+            delete piece.dataset.keywordId;
+
+            piece.alt = "";
+
+            return;
+
+        }
+
+
+        // Show valid pieces
+
+        piece.style.display = "";
+
+        piece.style.pointerEvents = "auto";
+
+        piece.style.cursor = "pointer";
+
+
+        // Assign the geographic feature
+
+        piece.dataset.keywordId = feature.id;
+
+        piece.alt = feature.name;
+
+        piece.src = feature.image;
+
+        const size = calculateGeographicFeatureSize(feature);
+
+        piece.style.width = size + "px";
+
+        piece.style.height = "auto";
+
     });
 
-    console.log("Active geographic keywords:");
 
-    console.table(activeGeographicKeywords);
+    console.log(
+        "Active geographic features:",
+        activeGeographicKeywords.length
+    );
+
+    console.table(
+
+        activeGeographicKeywords.map(feature => ({
+
+            Keyword: feature.name,
+
+            Value: feature.rawValue,
+
+            Source: feature.source,
+
+            Image: feature.image
+
+        }))
+
+    );
+
 }
+
 
 // ========================================
 // FIND SIMILAR SETTLEMENT BY KEYWORD
@@ -2819,16 +3066,106 @@ function findSimilarSettlementByKeyword(keywordId) {
     return selected;
 }
 
+
 // ========================================
-// TRAVEL THROUGH GEOGRAPHIC KEYWORD
+// SCENE TRANSITION CONTROLLER
 // ========================================
+
+let isSceneTransitioning = false;
+
+function waitForSceneTransition(ms) {
+
+    return new Promise(resolve => {
+
+        setTimeout(resolve, ms);
+
+    });
+
+}
+
+function getSceneTransitionOverlay() {
+
+    let overlay = document.getElementById(
+        "sceneTransitionOverlay"
+    );
+
+    if (!overlay) {
+
+        overlay = document.createElement("div");
+
+        overlay.id = "sceneTransitionOverlay";
+
+        document.body.appendChild(overlay);
+
+    }
+
+    return overlay;
+
+}
+
+async function fadeOutExploration() {
+
+    isSceneTransitioning = true;
+
+    const overlay = getSceneTransitionOverlay();
+
+    const tooltip = document.getElementById(
+        "districtTooltip"
+    );
+
+    if (tooltip) {
+
+        tooltip.style.display = "none";
+
+    }
+
+    overlay.classList.add("blocking");
+
+    // Ensure the browser renders the initial state
+
+    await new Promise(resolve => {
+
+        requestAnimationFrame(() => {
+
+            requestAnimationFrame(resolve);
+
+        });
+
+    });
+
+    overlay.classList.add("active");
+
+    await waitForSceneTransition(700);
+
+}
+
+async function fadeInExploration() {
+
+    const overlay = getSceneTransitionOverlay();
+
+    try {
+
+        overlay.classList.remove("active");
+
+        await waitForSceneTransition(900);
+
+    } finally {
+
+        overlay.classList.remove("blocking");
+
+        isSceneTransitioning = false;
+
+    }
+
+}
 
 async function travelByKeyword(keywordId) {
 
     if (
+        isSceneTransitioning ||
         isGeneratingCity ||
         journeyCompleted ||
-        !keywordDatabaseReady
+        !geographicFeatureIndexReady
     ) {
         return;
     }
@@ -2837,75 +3174,82 @@ async function travelByKeyword(keywordId) {
         item => item.id === keywordId
     );
 
-    if (!keyword) return;
+    if (!keyword) {
+        return;
+    }
 
     const origin = currentSettlement;
 
     const match =
-        findSimilarSettlementByKeyword(keywordId);
+        findSimilarSettlementByFeature(keywordId);
 
     if (!match) {
 
-        console.warn("No matching settlement found");
+        console.warn(
+            "No matching settlement found:",
+            keyword.name
+        );
 
         return;
+
     }
 
-    const tooltip =
-        document.getElementById("districtTooltip");
+    try {
 
-    tooltip.style.display = "none";
+        const tooltip =
+            document.getElementById("districtTooltip");
 
-    const arrived = await rearrange(
-        match.settlement,
-        keywordId
-    );
+        if (tooltip) {
+            tooltip.style.display = "none";
+        }
 
-    if (!arrived) return;
+        const arrived = await rearrange(
+            match.settlement,
+            keywordId
+        );
 
-    // Record the destination
+        if (!arrived) {
+            return;
+        }
 
-    recordJourneyStep();
+        recordJourneyStep();
 
-    const step =
-        journeyHistory[journeyHistory.length - 1];
+        const step =
+            journeyHistory[journeyHistory.length - 1];
 
-    // Record the keyword connecting both places
+        step.keywordId = keyword.id;
 
-    step.keywordId = keyword.id;
+        step.keywordName = keyword.name;
 
-    step.keywordName = keyword.name;
+        step.keywordMetric = keyword.metric;
 
-    step.originId = origin.id;
+        step.originId = origin.id;
 
-    step.originValue = keyword.rawValue;
+        step.originValue = keyword.rawValue;
 
-    step.destinationValue = match.value;
+        step.destinationValue = match.value;
 
-    step.keywordDistance = match.distance;
+        step.keywordDistance = match.distance;
 
-    console.log(
-        "Travel:",
-        origin.name,
-        "→",
-        keyword.name,
-        "→",
-        currentSettlement.name
-    );
+        console.log(
+            "Travel:",
+            origin.name,
+            "→",
+            currentSettlement.name,
+            "via",
+            keyword.name
+        );
 
-    console.table(
-        journeyHistory.map(item => ({
-            step: item.step,
-            name: item.name,
-            country: item.country,
-            keyword: item.keywordName || "Starting Point",
-            originValue: item.originValue,
-            destinationValue: item.destinationValue
-        }))
-    );
+    } catch (error) {
+
+        console.error(
+            "Travel failed:",
+            error
+        );
+
+    }
+
 }
-
-
 // ========================================
 // KEYWORD CLICK INTERACTION
 // ========================================
@@ -2932,6 +3276,479 @@ function initializeKeywordClicks() {
 
 let settlements = [];
 let currentSettlement = null;
+
+
+// ========================================
+// SETTLEMENT SPATIAL INDEX
+// ========================================
+
+const spatialEarthRadius = 6371;
+
+const spatialCellSize = 25;
+
+const settlementSpatialIndex = new Map();
+
+let spatialIndexReady = false;
+
+
+// Convert geographic coordinates into 3D coordinates
+
+function spatialCoordinates(latitude, longitude) {
+
+    const lat = latitude * Math.PI / 180;
+    const lon = longitude * Math.PI / 180;
+
+    return {
+
+        x: spatialEarthRadius *
+            Math.cos(lat) * Math.cos(lon),
+
+        y: spatialEarthRadius *
+            Math.cos(lat) * Math.sin(lon),
+
+        z: spatialEarthRadius *
+            Math.sin(lat)
+
+    };
+}
+
+
+// Convert 3D coordinates into a grid cell
+
+function spatialCell(point) {
+
+    return {
+
+        x: Math.floor(point.x / spatialCellSize),
+
+        y: Math.floor(point.y / spatialCellSize),
+
+        z: Math.floor(point.z / spatialCellSize)
+
+    };
+}
+
+
+// Generate a unique cell key
+
+function spatialCellKey(x, y, z) {
+
+    return `${x},${y},${z}`;
+
+}
+
+
+// Build the spatial index
+
+function buildSettlementSpatialIndex() {
+
+    spatialIndexReady = false;
+
+    settlementSpatialIndex.clear();
+
+    const startTime = performance.now();
+
+    let indexedCount = 0;
+
+    for (const settlement of settlements) {
+
+        if (
+            !Number.isFinite(settlement.latitude) ||
+            !Number.isFinite(settlement.longitude)
+        ) {
+            continue;
+        }
+
+        const point = spatialCoordinates(
+
+            settlement.latitude,
+
+            settlement.longitude
+
+        );
+
+        const cell = spatialCell(point);
+
+        const key = spatialCellKey(
+
+            cell.x,
+
+            cell.y,
+
+            cell.z
+
+        );
+
+        if (!settlementSpatialIndex.has(key)) {
+
+            settlementSpatialIndex.set(key, []);
+
+        }
+
+        settlementSpatialIndex.get(key).push({
+
+            settlement,
+
+            point
+
+        });
+
+        indexedCount++;
+
+    }
+
+    spatialIndexReady = indexedCount > 0;
+
+    console.log("Spatial index ready:", spatialIndexReady);
+
+    console.log("Indexed settlements:", indexedCount);
+
+    console.log(
+        "Spatial cells:",
+        settlementSpatialIndex.size
+    );
+
+    console.log(
+        "Index construction time:",
+        ((performance.now() - startTime) / 1000)
+            .toFixed(2) + " seconds"
+    );
+
+}
+
+function findNearbySettlements(
+    settlement,
+    radiusKm = 25
+) {
+
+    if (!spatialIndexReady || !settlement) {
+
+        return [];
+
+    }
+
+    const origin = spatialCoordinates(
+
+        settlement.latitude,
+
+        settlement.longitude
+
+    );
+
+    const cell = spatialCell(origin);
+
+    const cellRange = Math.ceil(
+
+        radiusKm / spatialCellSize
+
+    );
+
+    const nearby = [];
+
+    for (
+        let dx = -cellRange;
+        dx <= cellRange;
+        dx++
+    ) {
+
+        for (
+            let dy = -cellRange;
+            dy <= cellRange;
+            dy++
+        ) {
+
+            for (
+                let dz = -cellRange;
+                dz <= cellRange;
+                dz++
+            ) {
+
+                const key = spatialCellKey(
+
+                    cell.x + dx,
+
+                    cell.y + dy,
+
+                    cell.z + dz
+
+                );
+
+                const candidates =
+                    settlementSpatialIndex.get(key);
+
+                if (!candidates) continue;
+
+                for (const candidate of candidates) {
+
+                    if (
+                        candidate.settlement.id ===
+                        settlement.id
+                    ) {
+                        continue;
+                    }
+
+                    const chord = Math.hypot(
+
+                        candidate.point.x - origin.x,
+
+                        candidate.point.y - origin.y,
+
+                        candidate.point.z - origin.z
+
+                    );
+
+                    const distanceKm =
+
+                        2 * spatialEarthRadius *
+
+                        Math.asin(
+
+                            Math.min(
+
+                                1,
+
+                                chord /
+                                (2 * spatialEarthRadius)
+
+                            )
+
+                        );
+
+                    if (distanceKm <= radiusKm) {
+
+                        nearby.push({
+
+                            settlement:
+                                candidate.settlement,
+
+                            distanceKm
+
+                        });
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+    nearby.sort(
+
+        (a, b) => a.distanceKm - b.distanceKm
+
+    );
+
+    return nearby;
+
+}
+
+// ========================================
+// SETTLEMENT SPATIAL CHARACTERISTICS
+// ========================================
+
+const spatialMetricsDatabase = new Map();
+
+const spatialAnalysisRadius = 25;
+
+function calculateSettlementSpatialMetrics(settlement) {
+
+    if (!spatialIndexReady || !settlement) {
+        return null;
+    }
+
+    if (spatialMetricsDatabase.has(settlement.id)) {
+        return spatialMetricsDatabase.get(settlement.id);
+    }
+
+
+    // ========================================
+    // 1. NEARBY SETTLEMENTS
+    // ========================================
+
+    const nearby = findNearbySettlements(
+        settlement,
+        spatialAnalysisRadius
+    );
+
+
+    // ========================================
+    // 2. ISOLATION
+    // ========================================
+
+    let isolation = null;
+
+    let searchRadius = spatialAnalysisRadius;
+
+    let nearest = nearby;
+
+    while (
+        nearest.length === 0 &&
+        searchRadius < 200
+    ) {
+
+        searchRadius *= 2;
+
+        nearest = findNearbySettlements(
+            settlement,
+            searchRadius
+        );
+
+    }
+
+    if (nearest.length > 0) {
+
+        isolation = nearest[0].distanceKm;
+
+    }
+
+
+    // ========================================
+    // 3. DENSITY
+    // ========================================
+
+    const density = nearby.length;
+
+
+    // ========================================
+    // 4. LINEARITY
+    // ========================================
+
+    let linearity = null;
+
+    if (nearby.length >= 4) {
+
+        const rad = Math.PI / 180;
+
+        const lat0 = settlement.latitude * rad;
+
+        const lon0 = settlement.longitude * rad;
+
+        const points = nearby.map(item => {
+
+            const lat =
+                item.settlement.latitude * rad;
+
+            const lon =
+                item.settlement.longitude * rad;
+
+            const deltaLon = lon - lon0;
+
+            const east =
+                spatialEarthRadius *
+                Math.cos(lat) *
+                Math.sin(deltaLon);
+
+            const north =
+                spatialEarthRadius *
+                (
+                    Math.cos(lat0) * Math.sin(lat)
+                    -
+                    Math.sin(lat0) *
+                    Math.cos(lat) *
+                    Math.cos(deltaLon)
+                );
+
+            return {
+                x: east,
+                y: north
+            };
+
+        });
+
+        points.push({
+            x: 0,
+            y: 0
+        });
+
+
+        // Calculate mean position
+
+        const meanX = points.reduce(
+            (sum, p) => sum + p.x,
+            0
+        ) / points.length;
+
+        const meanY = points.reduce(
+            (sum, p) => sum + p.y,
+            0
+        ) / points.length;
+
+
+        // Calculate spatial covariance
+
+        let xx = 0;
+        let yy = 0;
+        let xy = 0;
+
+        for (const point of points) {
+
+            const dx = point.x - meanX;
+
+            const dy = point.y - meanY;
+
+            xx += dx * dx;
+            yy += dy * dy;
+            xy += dx * dy;
+
+        }
+
+        xx /= points.length;
+        yy /= points.length;
+        xy /= points.length;
+
+
+        // Principal axis analysis
+
+        const trace = xx + yy;
+
+        const difference = Math.sqrt(
+            (xx - yy) ** 2 + 4 * xy ** 2
+        );
+
+        const lambda1 =
+            (trace + difference) / 2;
+
+        const lambda2 =
+            (trace - difference) / 2;
+
+        if (lambda1 > 0) {
+
+            linearity = Math.max(
+                0,
+                Math.min(
+                    1,
+                    1 - lambda2 / lambda1
+                )
+            );
+
+        }
+
+    }
+
+
+    // ========================================
+    // 5. SAVE RESULTS
+    // ========================================
+
+    const metrics = {
+        isolation,
+        density,
+        linearity
+    };
+
+    spatialMetricsDatabase.set(
+        settlement.id,
+        metrics
+    );
+
+    return metrics;
+
+}
+
+
 
 // Load settlement database
 async function loadSettlements() {
@@ -3319,9 +4136,15 @@ function updateJourneyPanel() {
 // END JOURNEY
 // ========================================
 
-function endJourney() {
+
+// ========================================
+// END JOURNEY WITH TRANSITION
+// ========================================
+
+async function endJourney() {
 
     if (
+        isSceneTransitioning ||
         isGeneratingCity ||
         journeyCompleted ||
         journeyHistory.length === 0
@@ -3329,21 +4152,20 @@ function endJourney() {
         return;
     }
 
-    // Check whether the world map is available
-
     if (
         typeof L === "undefined" ||
         !document.getElementById("atlasScreen")
     ) {
 
-        console.warn("World map is unavailable.");
+        console.warn(
+            "World map is unavailable."
+        );
 
         return;
+
     }
 
     journeyCompleted = true;
-
-    // Mark the final settlement
 
     const lastStep =
         journeyHistory[journeyHistory.length - 1];
@@ -3353,36 +4175,40 @@ function endJourney() {
     if (journeyHistory.length > 1) {
 
         lastStep.type = "end";
-    }
 
-    // Hide keyword tooltip
-
-    const tooltip =
-        document.getElementById("districtTooltip");
-
-    if (tooltip) {
-
-        tooltip.style.display = "none";
     }
 
     updateJourneyPanel();
 
     try {
 
+        // Fade out exploration
+
+        await fadeOutExploration();
+
         showPersonalAtlas();
+
+        await fadeInExploration();
+
 
         console.log("Journey completed.");
 
         console.table(
+
             journeyHistory.map(step => ({
 
                 step: step.step,
+
                 name: step.name,
+
                 country: step.country,
+
                 keyword:
-                    step.keywordName || "Starting Point"
+                    step.keywordName ||
+                    "Starting Point"
 
             }))
+
         );
 
     } catch (error) {
@@ -3391,21 +4217,31 @@ function endJourney() {
 
         lastStep.type = previousType;
 
-        updateJourneyPanel();
-
         const atlasScreen =
             document.getElementById("atlasScreen");
 
         if (atlasScreen) {
+
             atlasScreen.hidden = true;
+
         }
 
+        await fadeInExploration();
+
+        updateJourneyPanel();
+
         console.error(
+
             "Unable to open journey map:",
+
             error
+
         );
+
     }
+
 }
+
 
 
 function initializeJourneyPanel() {
@@ -3663,6 +4499,107 @@ function initializeAttributeModules() {
 
 let personalAtlasMap = null;
 
+async function restartJourney() {
+
+    if (
+        isSceneTransitioning ||
+        isGeneratingCity ||
+        !keywordDatabaseReady ||
+        !journeyCompleted
+    ) {
+        return;
+    }
+
+    const button =
+        document.getElementById("restartJourneyButton");
+
+    const atlasScreen =
+        document.getElementById("atlasScreen");
+
+    const previousButtonText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Finding a new starting point...";
+
+    try {
+
+        // Fade out the atlas
+
+        await fadeOutExploration();
+
+        // Generate a random starting settlement
+
+        const arrived = await rearrange();
+
+        if (!arrived) {
+
+            throw new Error(
+                "Unable to generate starting point"
+            );
+
+        }
+
+        // Clear previous journey records
+
+        journeyHistory.length = 0;
+
+        lockedAttributes.clear();
+        pendingAttributes.clear();
+
+        journeyCompleted = false;
+
+        // Remove previous world map
+
+        if (personalAtlasMap) {
+
+            personalAtlasMap.remove();
+
+            personalAtlasMap = null;
+
+        }
+
+        // Record the new starting point
+
+        recordJourneyStep();
+
+        updateJourneyPanel();
+
+        // Hide the final atlas
+
+        atlasScreen.hidden = true;
+
+        console.log(
+            "New journey started:",
+            currentSettlement.name
+        );
+
+        console.log(
+            "Existing keyword database reused."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Unable to restart journey:",
+            error
+        );
+
+        alert(
+            "Unable to start a new journey. Please try again."
+        );
+
+    } finally {
+
+        await fadeInExploration();
+
+        button.disabled = false;
+
+        button.textContent = previousButtonText;
+
+    }
+
+}
+
 const atlasAttributeNames = {
     population: "Population",
     elevation: "Elevation",
@@ -3738,6 +4675,41 @@ function formatAtlasLocks(locks) {
 }
 
 
+function formatAtlasKeywordValue(keywordId, value) {
+
+    if (value === undefined || value === null) {
+        return "N/A";
+    }
+
+    const details = keywordDescriptions[keywordId];
+
+    // Temperature
+
+    if (keywordId === "warmth") {
+        return Number(value).toFixed(2) + " °C";
+    }
+
+    // Use existing keyword units
+
+    if (typeof details?.format === "function") {
+        return details.format(value);
+    }
+
+    // Numeric geographic indices
+
+    if (typeof value === "number") {
+
+        return value.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 6
+        });
+    }
+
+    // Text-based categories
+
+    return String(value);
+}
+
 function createAtlasPopup(step) {
 
     const attributes = [
@@ -3787,30 +4759,11 @@ function createAtlasPopup(step) {
 
             ${attributeRows}
 
-            <div class="atlasPopupSection">
-
-                <div class="atlasPopupLabel">
-                    NEWLY LOCKED ATTRIBUTES
-                </div>
-
-                ${formatAtlasLocks(step.newLocks)}
-
-            </div>
-
-            <div class="atlasPopupSection">
-
-                <div class="atlasPopupLabel">
-                    ACTIVE CONSTRAINTS
-                </div>
-
-                ${formatAtlasLocks(step.activeLocks)}
-
-            </div>
-
         </div>
 
     `;
 }
+
 
 
 function showPersonalAtlas() {
@@ -3836,8 +4789,7 @@ function showPersonalAtlas() {
     journeyList.innerHTML = "";
 
     document.getElementById("atlasSummary").textContent =
-        `${journeyHistory.length} settlements / ` +
-        `${lockedAttributes.size} attributes locked`;
+        `${journeyHistory.length} places explored`;
 
     // Remove any previous map
     if (personalAtlasMap) {
@@ -3934,17 +4886,14 @@ function showPersonalAtlas() {
         item.className = "atlasJourneyItem";
 
         const description =
-            step.type === "start"
+            index === 0
                 ? "Starting Point"
-                : Object.keys(step.newLocks)
-                    .map(attribute =>
-                        atlasAttributeNames[attribute]
-                    )
-                    .join(" + ") ||
-                    (step.lockedCount === 0
-                        ? "Free Exploration"
-                        : "Continued Exploration");
+                : step.keywordName
+                    ? `Via ${step.keywordName}`
+                    : "Exploration";
 
+        
+        
         item.innerHTML = `
 
             <div class="atlasStepNumber">
@@ -3962,13 +4911,33 @@ function showPersonalAtlas() {
                     ${escapeAtlasHTML(description)}
                 </div>
 
-                <div class="atlasSettlementDetail">
-                    Locked: ${step.lockedCount} / 5
-                </div>
+                ${index > 0 && step.keywordId ? `
+
+                    <div class="atlasConnectionValue">
+
+                        ${escapeAtlasHTML(
+                            formatAtlasKeywordValue(
+                                step.keywordId,
+                                step.originValue
+                            )
+                        )}
+
+                        →
+
+                        ${escapeAtlasHTML(
+                            formatAtlasKeywordValue(
+                                step.keywordId,
+                                step.destinationValue
+                            )
+                        )}
+
+                    </div>
+
+                ` : ""}
 
             </div>
 
-        `;
+            `;
 
         item.addEventListener("click", () => {
 
@@ -3981,39 +4950,31 @@ function showPersonalAtlas() {
     });
 
     // Connect all visited settlements
-    L.polyline(pathCoordinates, {
+    
+// ========================================
+// GEOGRAPHIC CONNECTIONS
+// ========================================
 
-        color: "#242B53",
-        weight: 2,
-        opacity: 0.8,
-        dashArray: "6, 6",
-        interactive: false
+L.polyline(pathCoordinates, {
 
-    }).addTo(personalAtlasMap);
+    color: "#242B53",
+    weight: 2,
+    opacity: 0.8,
+    dashArray: "6, 6",
+    interactive: false
 
-    // Display final locked attributes
-    document.getElementById(
-        "atlasLockedAttributes"
-    ).innerHTML = `
+}).addTo(personalAtlasMap);
 
-        <div class="atlasPopupLabel">
-            FINAL LOCKED ATTRIBUTES
-        </div>
 
-        ${formatAtlasLocks(
-            Object.fromEntries(lockedAttributes)
-        )}
 
-    `;
+    const restartButton =
+        document.getElementById("restartJourneyButton");
 
-    // Restart the exploration
-    document.getElementById(
-        "restartJourneyButton"
-    ).onclick = () => {
+    // Move the button outside the sideb
+    atlasScreen.appendChild(restartButton);
 
-        window.location.reload();
+    restartButton.onclick = restartJourney;
 
-    };
 
     // Adjust map after the atlas becomes visible
     requestAnimationFrame(() => {
@@ -4033,113 +4994,2006 @@ function showPersonalAtlas() {
 }
 
 
-async function initializeApp() {
 
-    const refreshButton =
-        document.getElementById("refreshButton");
+// ========================================
+// LOADING SCREEN CONTROL
+// ========================================
 
-    refreshButton.disabled = true;
+function setLoadingMessage(message) {
 
-    const loaded = await loadSettlements();
+    const element =
+        document.getElementById("loadingMessage");
 
-    if (!loaded) {
-        refreshButton.textContent = "Database unavailable";
-        return;
+    if (element) {
+
+        element.textContent = message;
     }
+}
 
-    initializeDistrictTooltips();
 
-    await rearrange();
+function hideLoadingScreen() {
 
-    // Record the starting settlement
-    if (
-        !currentSettlement ||
-        !cityEnvironment ||
-        currentSettlement.latitude !== cityEnvironment.latitude ||
-        currentSettlement.longitude !== cityEnvironment.longitude
-    ) {
-        refreshButton.textContent = "Initialization failed";
-        return;
+    const screen =
+        document.getElementById("loadingScreen");
+
+    if (screen) {
+
+        screen.classList.add("hidden");
     }
+}
 
-    recordJourneyStep();
-    initializeJourneyPanel();
-    updateLines();
 
-    // initializeAttributeModules();
+// Allow the browser to render loading messages
 
-    refreshButton.addEventListener("click", async () => {
+function waitForLoadingFrame() {
 
-        if (
-            isGeneratingCity ||
-            journeyCompleted
-        ) {
-            return;
-        }
+    return new Promise(resolve => {
 
-        const previousId = currentSettlement?.id;
+        requestAnimationFrame(() => {
 
-        // Save the attributes selected for this transition
-        const newLocks = Object.fromEntries(
-            pendingAttributes
-        );
-
-        const activeLocks = Object.fromEntries(
-            getActiveConstraints()
-        );
-
-        refreshButton.disabled = true;
-        refreshButton.textContent = "Searching...";
-
-        document.querySelectorAll(".attributeModule")
-            .forEach(module => {
-                module.disabled = true;
-            });
-
-        try {
-
-            // Temporary random settlement transition
-            await rearrange();
-
-            const arrived =
-                currentSettlement &&
-                currentSettlement.id !== previousId &&
-                cityEnvironment?.name === currentSettlement.name &&
-                cityEnvironment?.latitude === currentSettlement.latitude &&
-                cityEnvironment?.longitude === currentSettlement.longitude;
-
-            if (!arrived) {
-                console.warn("Transition failed. Locks not committed.");
-                return;
-            }
-
-            // Permanently lock attributes after arrival
-            commitPendingAttributes();
-            recordJourneyStep(newLocks, activeLocks);
-
-            if (lockedAttributes.size >= MAX_LOCKED) {
-
-                journeyCompleted = true;
-
-                console.log("Journey completed");
-                console.log("Final settlement:", currentSettlement);
-
-                console.log("Complete journey:", journeyHistory);
-
-                console.log(
-                    "Journey JSON:",
-                    JSON.stringify(journeyHistory, null, 2)
-                );
-
-                showPersonalAtlas();
-            }
-
-        } finally {
-
-            updateLockingUI();
-        }
-
+            requestAnimationFrame(resolve);
+        });
     });
 }
 
+
+// ========================================
+// 33 GEOGRAPHIC FEATURES
+// ========================================
+
+const geographicFeatureImageFolder = "images/";
+
+function defineGeographicFeature(
+    id,
+    name,
+    category,
+    metric,
+    description,
+    test
+) {
+    return {
+        id,
+        name,
+        category,
+        metric,
+        image: geographicFeatureImageFolder + id + ".png",
+        description,
+        test
+    };
+}
+
+const geographicFeatureDefinitions = [
+
+    // ========================================
+    // 1. LIGHT
+    // ========================================
+
+    defineGeographicFeature(
+        "bright", "Bright", "light", "illumination",
+        "High annual potential solar radiation.",
+        (v, m) => m.illuminationPercentile >= 70
+    ),
+
+    defineGeographicFeature(
+        "dim", "Dim", "light", "illumination",
+        "Low annual potential solar radiation.",
+        (v, m) => m.illuminationPercentile <= 30
+    ),
+
+    defineGeographicFeature(
+        "longDays", "Long Days", "light", "daylight",
+        "At least thirteen hours of daylight on the current date.",
+        v => v >= 13
+    ),
+
+    defineGeographicFeature(
+        "shortDays", "Short Days", "light", "daylight",
+        "Eleven hours of daylight or less on the current date.",
+        v => v <= 11
+    ),
+
+
+    // ========================================
+    // 2. SEASONALITY
+    // ========================================
+
+    defineGeographicFeature(
+        "seasonal", "Seasonal", "season", "seasonality",
+        "Large seasonal variation in daylight duration.",
+        v => v >= 4
+    ),
+
+    defineGeographicFeature(
+        "seasonless", "Seasonless", "season", "seasonality",
+        "Little seasonal variation in daylight duration.",
+        v => v <= 2
+    ),
+
+
+    // ========================================
+    // 3. TEMPERATURE
+    // ========================================
+
+    defineGeographicFeature(
+        "hot", "Hot", "temperature", "temperature",
+        "Annual average temperature of 25°C or above.",
+        v => v >= 25
+    ),
+
+    defineGeographicFeature(
+        "warm", "Warm", "temperature", "temperature",
+        "Annual average temperature between 15°C and 25°C.",
+        v => v >= 15 && v < 25
+    ),
+
+    defineGeographicFeature(
+        "cool", "Cool", "temperature", "temperature",
+        "Annual average temperature between 5°C and 15°C.",
+        v => v >= 5 && v < 15
+    ),
+
+    defineGeographicFeature(
+        "cold", "Cold", "temperature", "temperature",
+        "Annual average temperature below 5°C.",
+        v => v < 5
+    ),
+
+
+    // ========================================
+    // 4. WATER AND CLIMATE
+    // ========================================
+
+    defineGeographicFeature(
+        "rainy", "Rainy", "water", "precipitation",
+        "Annual precipitation of at least 1,200 mm.",
+        v => v >= 1200
+    ),
+
+    defineGeographicFeature(
+        "arid", "Arid", "water", "aridity",
+        "High estimated aridity relative to other settlements.",
+        (v, m) => m.aridityPercentile >= 75
+    ),
+
+    defineGeographicFeature(
+        "humid", "Humid", "water", "moisture",
+        "High estimated climatic moisture based on precipitation and temperature.",
+        (v, m) => m.moisturePercentile >= 75
+    ),
+
+    defineGeographicFeature(
+        "dry", "Dry", "water", "moisture",
+        "Low estimated climatic moisture based on precipitation and temperature.",
+        (v, m) => m.moisturePercentile <= 25
+    ),
+
+
+    // ========================================
+    // 5. TOPOGRAPHY
+    // ========================================
+
+    defineGeographicFeature(
+        "flat", "Flat", "terrain", "relief",
+        "Relatively flat terrain with little elevation variation.",
+        (v, m) => m.terrain === "Plains"
+    ),
+
+    defineGeographicFeature(
+        "hilly", "Hilly", "terrain", "relief",
+        "Terrain with moderate elevation variation.",
+        (v, m) => m.terrain === "Hills"
+    ),
+
+    defineGeographicFeature(
+        "rugged", "Rugged", "terrain", "relief",
+        "Terrain with substantial elevation variation.",
+        (v, m) => m.terrain === "Mountains"
+    ),
+
+
+    // ========================================
+    // 6. ELEVATION
+    // ========================================
+
+    defineGeographicFeature(
+        "highland", "Highland", "elevation", "elevation",
+        "Located at least 1,000 metres above sea level.",
+        v => v >= 1000
+    ),
+
+    defineGeographicFeature(
+        "lowland", "Lowland", "elevation", "elevation",
+        "Located between sea level and 1,000 metres above sea level.",
+        v => v >= 0 && v < 1000
+    ),
+
+    defineGeographicFeature(
+        "belowSeaLevel", "Below Sea Level", "elevation", "elevation",
+        "Located below sea level.",
+        v => v < 0
+    ),
+
+
+    // ========================================
+    // 7. SPATIAL DISTRIBUTION
+    // ========================================
+
+    defineGeographicFeature(
+        "isolated", "Isolated", "spatial", "isolation",
+        "Relatively distant from the nearest recorded settlement.",
+        v => v >= 7.52
+    ),
+
+    defineGeographicFeature(
+        "connected", "Connected", "spatial", "isolation",
+        "Located close to another recorded settlement.",
+        v => v <= 1.92
+    ),
+
+    defineGeographicFeature(
+        "dense", "Dense", "spatial", "density",
+        "A high number of recorded settlements within 25 kilometres.",
+        v => v >= 84
+    ),
+
+    defineGeographicFeature(
+        "sparse", "Sparse", "spatial", "density",
+        "Few recorded settlements within 25 kilometres.",
+        v => v <= 9
+    ),
+
+    defineGeographicFeature(
+        "linear", "Linear", "spatial", "linearity",
+        "Nearby settlements tend to follow a dominant spatial axis.",
+        v => v >= 0.7
+    ),
+
+
+    // ========================================
+    // 8. SETTLEMENT SCALE
+    // ========================================
+
+    defineGeographicFeature(
+        "village", "Village", "settlement", "population",
+        "A settlement with fewer than 5,000 residents.",
+        v => v < 5000
+    ),
+
+    defineGeographicFeature(
+        "smallTown", "Small Town", "settlement", "population",
+        "A settlement with 5,000 to 19,999 residents.",
+        v => v >= 5000 && v < 20000
+    ),
+
+    defineGeographicFeature(
+        "largeTown", "Large Town", "settlement", "population",
+        "A settlement with 20,000 to 49,999 residents.",
+        v => v >= 20000 && v < 50000
+    ),
+
+    defineGeographicFeature(
+        "smallCity", "Small City", "settlement", "population",
+        "A settlement with 50,000 to 249,999 residents.",
+        v => v >= 50000 && v < 250000
+    ),
+
+    defineGeographicFeature(
+        "largeCity", "Large City", "settlement", "population",
+        "A settlement with 250,000 to 999,999 residents.",
+        v => v >= 250000 && v < 1000000
+    ),
+
+    defineGeographicFeature(
+        "metropolis", "Metropolis", "settlement", "population",
+        "A settlement with at least one million residents.",
+        v => v >= 1000000
+    ),
+
+
+    // ========================================
+    // 9. GLOBAL POSITION
+    // ========================================
+
+    defineGeographicFeature(
+        "equatorial", "Equatorial", "position", "latitude",
+        "Located within the tropical latitude zone.",
+        v => v <= 23.44
+    ),
+
+    defineGeographicFeature(
+        "polar", "Polar", "position", "latitude",
+        "Located within the Arctic or Antarctic Circle.",
+        v => v >= 66.56
+    )
+
+];
+
+
+// ========================================
+// COLLECT GEOGRAPHIC FEATURE METRICS
+// ========================================
+
+function getGeographicFeatureMetrics(settlement) {
+
+    if (
+        !settlement ||
+        !keywordDatabaseReady ||
+        !spatialIndexReady
+    ) {
+        return null;
+    }
+
+    // Reuse the existing keyword database
+
+    const existing =
+        geographicKeywordDatabase.get(settlement.id);
+
+    if (!existing) {
+        return null;
+    }
+
+    // Reuse the spatial calculations
+
+    const spatial =
+        calculateSettlementSpatialMetrics(settlement);
+
+    if (!spatial) {
+        return null;
+    }
+
+    return {
+
+        // Light and season
+
+        illumination: existing.illumination,
+
+        daylight: existing.daylight,
+
+        seasonality: existing.seasonality,
+
+
+        // Climate
+
+        temperature: settlement.temperature,
+
+        precipitation: settlement.precipitation,
+
+        aridity: existing.aridity,
+
+        moisture: existing.moisture,
+
+
+        // Relative geographic values
+
+        illuminationPercentile: getKeywordPercentile(
+            "illumination",
+            existing.illumination
+        ),
+
+        aridityPercentile: getKeywordPercentile(
+            "aridity",
+            existing.aridity
+        ),
+
+        moisturePercentile: getKeywordPercentile(
+            "moisture",
+            existing.moisture
+        ),
+
+
+        // Terrain
+
+        terrain: settlement.terrain,
+
+        relief: settlement.elevationRange,
+
+        elevation: settlement.elevation,
+
+
+        // Spatial distribution
+
+        isolation: spatial.isolation,
+
+        density: spatial.density,
+
+        linearity: spatial.linearity,
+
+
+        // Human settlement
+
+        population: settlement.population,
+
+
+        // Global position
+
+        latitude: Math.abs(settlement.latitude)
+
+    };
+
+}
+
+// ========================================
+// CLASSIFY GEOGRAPHIC FEATURES
+// ========================================
+
+function classifyGeographicFeatures(settlement) {
+
+    const metrics =
+        getGeographicFeatureMetrics(settlement);
+
+    if (!metrics) {
+        return [];
+    }
+
+    const features = [];
+
+    for (const definition of geographicFeatureDefinitions) {
+
+        const value = metrics[definition.metric];
+
+        // Exclude missing or invalid data
+
+        if (!Number.isFinite(value)) {
+            continue;
+        }
+
+        // Check percentile availability
+
+        if (
+            definition.metric === "illumination" &&
+            !Number.isFinite(metrics.illuminationPercentile)
+        ) {
+            continue;
+        }
+
+        if (
+            definition.metric === "aridity" &&
+            !Number.isFinite(metrics.aridityPercentile)
+        ) {
+            continue;
+        }
+
+        if (
+            definition.metric === "moisture" &&
+            !Number.isFinite(metrics.moisturePercentile)
+        ) {
+            continue;
+        }
+
+        // Test the geographic condition
+
+        if (!definition.test(value, metrics)) {
+            continue;
+        }
+
+        features.push({
+
+            id: definition.id,
+
+            name: definition.name,
+
+            category: definition.category,
+
+            metric: definition.metric,
+
+            image: definition.image,
+
+            description: definition.description,
+
+            rawValue: value
+
+        });
+
+    }
+
+    return features;
+
+}
+
+// ========================================
+// GEOGRAPHIC FEATURE REPRESENTATIVENESS
+// ========================================
+
+function getGeographicFeatureStrength(feature) {
+
+    const v = feature.rawValue;
+
+    const clamp = value =>
+        Math.max(0, Math.min(100, value));
+
+    switch (feature.id) {
+
+        // Light
+
+        case "bright":
+            return getKeywordPercentile(
+                "illumination", v
+            ) ?? 50;
+
+        case "dim":
+            return 100 - (
+                getKeywordPercentile(
+                    "illumination", v
+                ) ?? 50
+            );
+
+        case "longDays":
+            return clamp(70 + (v - 13) / 11 * 30);
+
+        case "shortDays":
+            return clamp(70 + (11 - v) / 11 * 30);
+
+
+        // Seasonality
+
+        case "seasonal":
+            return clamp(70 + (v - 4) / 20 * 30);
+
+        case "seasonless":
+            return clamp(100 - v / 2 * 30);
+
+
+        // Temperature
+
+        case "hot":
+            return clamp(70 + (v - 25) * 3);
+
+        case "warm":
+            return 60;
+
+        case "cool":
+            return 60;
+
+        case "cold":
+            return clamp(70 + (5 - v) * 1.5);
+
+
+        // Water and climate
+
+        case "rainy":
+            return clamp(
+                70 + (v - 1200) / 1800 * 30
+            );
+
+        case "arid":
+            return getKeywordPercentile(
+                "aridity", v
+            ) ?? 50;
+
+        case "humid":
+            return getKeywordPercentile(
+                "moisture", v
+            ) ?? 50;
+
+        case "dry":
+            return 100 - (
+                getKeywordPercentile(
+                    "moisture", v
+                ) ?? 50
+            );
+
+
+        // Terrain
+
+        case "flat":
+            return clamp(100 - v / 50 * 30);
+
+        case "hilly":
+            return 65;
+
+        case "rugged":
+            return clamp(
+                70 + (v - 200) / 800 * 30
+            );
+
+
+        // Elevation
+
+        case "highland":
+            return clamp(
+                70 + (v - 1000) / 3000 * 30
+            );
+
+        case "lowland":
+            return 60;
+
+        case "belowSeaLevel":
+            return clamp(70 + Math.abs(v) / 10);
+
+
+        // Spatial distribution
+
+        case "isolated":
+            return clamp(
+                70 + (v - 7.52) / 20 * 30
+            );
+
+        case "connected":
+            return clamp(
+                100 - v / 1.92 * 30
+            );
+
+        case "dense":
+            return clamp(
+                70 + (v - 84) / 150 * 30
+            );
+
+        case "sparse":
+            return clamp(100 - v / 9 * 30);
+
+        case "linear":
+            return clamp(v * 100);
+
+
+        // Settlement scale
+
+        case "village":
+        case "smallTown":
+        case "largeTown":
+        case "smallCity":
+        case "largeCity":
+        case "metropolis":
+            return 70;
+
+
+        // Global position
+
+        case "equatorial":
+            return clamp(
+                100 - v / 23.44 * 30
+            );
+
+        case "polar":
+            return clamp(
+                70 + (v - 66.56) / 23.44 * 30
+            );
+
+
+        default:
+            return 50;
+
+    }
+
+}
+
+
+// ========================================
+// SELECT GEOGRAPHIC FEATURES
+// ========================================
+
+function selectGeographicFeatures(
+    settlement,
+    previousKeywordId = null
+) {
+
+    const allFeatures =
+        classifyGeographicFeatures(settlement);
+
+    if (!allFeatures.length) {
+        return [];
+    }
+
+    const available = allFeatures.map(feature => ({
+
+        ...feature,
+
+        score: getGeographicFeatureStrength(feature)
+
+    }));
+
+
+    const selected = [];
+
+    const selectedIds = new Set();
+
+    const categoryCounts = {};
+
+    const maximumFeatures = 9;
+
+    const representativeTarget = 6;
+
+
+    // ========================================
+    // ADD FEATURE
+    // ========================================
+
+    function addFeature(feature, source) {
+
+        if (!feature) {
+            return false;
+        }
+
+        if (selected.length >= maximumFeatures) {
+            return false;
+        }
+
+        if (selectedIds.has(feature.id)) {
+            return false;
+        }
+
+        selected.push({
+
+            ...feature,
+
+            source
+
+        });
+
+        selectedIds.add(feature.id);
+
+        categoryCounts[feature.category] =
+            (categoryCounts[feature.category] || 0) + 1;
+
+        return true;
+
+    }
+
+
+    // ========================================
+    // 1. PRESERVE PREVIOUS KEYWORD
+    // ========================================
+
+    if (previousKeywordId) {
+
+        const previous = available.find(
+            feature => feature.id === previousKeywordId
+        );
+
+        if (previous) {
+
+            addFeature(previous, "previous");
+
+        }
+
+    }
+
+
+    // ========================================
+    // 2. RANK AVAILABLE FEATURES
+    // ========================================
+
+    const ranked = [...available].sort(
+        (a, b) => b.score - a.score
+    );
+
+
+    // ========================================
+    // 3. PRIORITIZE CATEGORY DIVERSITY
+    // ========================================
+
+    for (const feature of ranked) {
+
+        if (selected.length >= representativeTarget) {
+            break;
+        }
+
+        if (
+            (categoryCounts[feature.category] || 0) >= 1
+        ) {
+            continue;
+        }
+
+        addFeature(feature, "representative");
+
+    }
+
+
+    // ========================================
+    // 4. FILL REPRESENTATIVE SLOTS
+    // ========================================
+
+    for (const feature of ranked) {
+
+        if (selected.length >= representativeTarget) {
+            break;
+        }
+
+        addFeature(feature, "representative");
+
+    }
+
+
+    // ========================================
+    // 5. RANDOM FEATURES
+    // ========================================
+
+    const randomPool = available.filter(
+        feature => !selectedIds.has(feature.id)
+    );
+
+    while (
+        selected.length < maximumFeatures &&
+        randomPool.length > 0
+    ) {
+
+        const randomIndex = Math.floor(
+            Math.random() * randomPool.length
+        );
+
+        const feature = randomPool.splice(
+            randomIndex,
+            1
+        )[0];
+
+        addFeature(feature, "random");
+
+    }
+
+
+    // ========================================
+    // 6. SHUFFLE FINAL FEATURES
+    // ========================================
+
+    for (let i = selected.length - 1; i > 0; i--) {
+
+        const j = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        [selected[i], selected[j]] =
+            [selected[j], selected[i]];
+
+    }
+
+    return selected;
+
+}
+
+// ========================================
+// GEOGRAPHIC FEATURE INDEX
+// ========================================
+
+const geographicFeatureIndex = new Map();
+
+let geographicFeatureIndexReady = false;
+
+
+// ========================================
+// BUILD GEOGRAPHIC FEATURE INDEX
+// ========================================
+
+async function buildGeographicFeatureIndex() {
+
+    geographicFeatureIndexReady = false;
+
+    geographicFeatureIndex.clear();
+
+    if (!keywordDatabaseReady) {
+
+        console.error(
+            "Original keyword database is not ready."
+        );
+
+        return false;
+
+    }
+
+    if (!spatialIndexReady) {
+
+        buildSettlementSpatialIndex();
+
+    }
+
+    const startTime = performance.now();
+
+
+    // Create one index for each feature
+
+    for (const definition of geographicFeatureDefinitions) {
+
+        geographicFeatureIndex.set(
+            definition.id,
+            []
+        );
+
+    }
+
+
+    // Only use settlements with complete data
+
+    const eligible = settlements.filter(
+        settlement =>
+            geographicKeywordDatabase.has(settlement.id)
+    );
+
+    const batchSize = 1000;
+
+    let processed = 0;
+
+    let failed = 0;
+
+
+    // Classify all eligible settlements
+
+    for (
+        let start = 0;
+        start < eligible.length;
+        start += batchSize
+    ) {
+
+        const end = Math.min(
+            start + batchSize,
+            eligible.length
+        );
+
+        for (let i = start; i < end; i++) {
+
+            const settlement = eligible[i];
+
+            const features =
+                classifyGeographicFeatures(settlement);
+
+            if (!features.length) {
+
+                failed++;
+
+                continue;
+
+            }
+
+            for (const feature of features) {
+
+                geographicFeatureIndex
+                    .get(feature.id)
+                    .push({
+
+                        settlement,
+
+                        value: feature.rawValue
+
+                    });
+
+            }
+
+            processed++;
+
+        }
+
+
+        // Keep the browser responsive
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 0)
+        );
+
+    }
+
+
+    // Sort every feature index by raw value
+
+    for (const candidates of geographicFeatureIndex.values()) {
+
+        candidates.sort(
+            (a, b) => a.value - b.value
+        );
+
+    }
+
+    geographicFeatureIndexReady = true;
+
+
+    // Report results
+
+    console.log(
+        "Geographic feature index ready:",
+        geographicFeatureIndexReady
+    );
+
+    console.log(
+        "Processed settlements:",
+        processed
+    );
+
+    console.log(
+        "Failed:",
+        failed
+    );
+
+    console.log(
+        "Calculation time:",
+        (
+            (performance.now() - startTime) / 1000
+        ).toFixed(2) + " seconds"
+    );
+
+    console.table(
+
+        geographicFeatureDefinitions.map(
+            definition => ({
+
+                Keyword: definition.name,
+
+                Candidates:
+                    geographicFeatureIndex
+                        .get(definition.id)
+                        .length
+
+            })
+        )
+
+    );
+
+    return true;
+
+}
+
+async function loadPrecomputedGeographicFeatures() {
+
+    const startTime = performance.now();
+
+    keywordDatabaseReady = false;
+
+    try {
+
+        const response = await fetch(
+            "./data/geographic-features.json"
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " + response.status
+            );
+
+        }
+
+        const data = await response.json();
+
+
+        // Validate the file
+
+        const expectedColumns = [
+            "id",
+            "illumination",
+            "seasonality",
+            "aridity",
+            "moisture",
+            "isolation",
+            "density",
+            "linearity"
+        ];
+
+        if (
+            data.version !== 1 ||
+            data.settlementCount !== settlements.length ||
+            !Array.isArray(data.rows) ||
+            data.rows.length !== data.eligibleCount ||
+            JSON.stringify(data.columns) !==
+                JSON.stringify(expectedColumns)
+        ) {
+
+            throw new Error(
+                "Invalid precomputed geographic database"
+            );
+
+        }
+
+
+        // Create settlement lookup
+
+        const settlementLookup = new Map(
+
+            settlements.map(settlement => [
+
+                settlement.id,
+
+                settlement
+
+            ])
+
+        );
+
+
+        // Reset databases
+
+        geographicKeywordDatabase.clear();
+
+        spatialMetricsDatabase.clear();
+
+
+        // Restore required distributions
+
+        const distributionKeys = [
+
+            "illumination",
+
+            "aridity",
+
+            "moisture"
+
+        ];
+
+        for (const key of distributionKeys) {
+
+            keywordDistributions[key] = [];
+
+        }
+
+
+        // Calculate current UTC day of year
+
+        const now = new Date();
+
+        const dayOfYear = Math.floor(
+
+            (
+
+                Date.UTC(
+                    now.getUTCFullYear(),
+                    now.getUTCMonth(),
+                    now.getUTCDate()
+                )
+
+                -
+
+                Date.UTC(
+                    now.getUTCFullYear(),
+                    0,
+                    1
+                )
+
+            ) / 86400000
+
+        ) + 1;
+
+
+        // Restore precomputed metrics
+
+        let restored = 0;
+
+        let skipped = 0;
+
+        for (const row of data.rows) {
+
+            const [
+
+                id,
+
+                illumination,
+
+                seasonality,
+
+                aridity,
+
+                moisture,
+
+                isolation,
+
+                density,
+
+                linearity
+
+            ] = row;
+
+
+            const settlement =
+                settlementLookup.get(id);
+
+            if (!settlement) {
+
+                skipped++;
+
+                continue;
+
+            }
+
+
+            // Only daylight needs daily calculation
+
+            const daylight = calculateDaylight(
+
+                settlement.latitude,
+
+                dayOfYear
+
+            );
+
+
+            // Restore geographic metrics
+
+            geographicKeywordDatabase.set(id, {
+
+                illumination,
+
+                daylight,
+
+                seasonality,
+
+                aridity,
+
+                moisture
+
+            });
+
+
+            // Restore spatial metrics
+
+            spatialMetricsDatabase.set(id, {
+
+                isolation,
+
+                density,
+
+                linearity
+
+            });
+
+
+            // Restore percentile distributions
+
+            if (Number.isFinite(illumination)) {
+
+                keywordDistributions.illumination
+                    .push(illumination);
+
+            }
+
+            if (Number.isFinite(aridity)) {
+
+                keywordDistributions.aridity
+                    .push(aridity);
+
+            }
+
+            if (Number.isFinite(moisture)) {
+
+                keywordDistributions.moisture
+                    .push(moisture);
+
+            }
+
+            restored++;
+
+        }
+
+
+        // Sort percentile distributions
+
+        for (const key of distributionKeys) {
+
+            keywordDistributions[key].sort(
+
+                (a, b) => a - b
+
+            );
+
+        }
+
+
+        // Verify restored database
+
+        if (
+            restored !== data.eligibleCount ||
+            geographicKeywordDatabase.size !==
+                data.eligibleCount ||
+            skipped !== 0
+        ) {
+
+            throw new Error(
+                "Incomplete geographic database"
+            );
+
+        }
+
+
+        keywordDatabaseReady = true;
+
+
+        // Report results
+
+        console.log(
+            "Precomputed geographic database ready:",
+            keywordDatabaseReady
+        );
+
+        console.log(
+            "Restored geographic metrics:",
+            geographicKeywordDatabase.size
+        );
+
+        console.log(
+            "Restored spatial metrics:",
+            spatialMetricsDatabase.size
+        );
+
+        console.log(
+            "Current day of year:",
+            dayOfYear
+        );
+
+        console.log(
+            "Skipped:",
+            skipped
+        );
+
+        console.log(
+
+            "Precomputed database load time:",
+
+            (
+                (performance.now() - startTime) / 1000
+            ).toFixed(3) + " seconds"
+
+        );
+
+        return true;
+
+
+    } catch (error) {
+
+        keywordDatabaseReady = false;
+
+        geographicKeywordDatabase.clear();
+
+        spatialMetricsDatabase.clear();
+
+        console.error(
+            "Failed to load precomputed database:",
+            error
+        );
+
+        return false;
+
+    }
+
+}
+
+
+// ========================================
+// OPENING FRAGMENT ANIMATION
+// ========================================
+
+let openingFragmentTimer = null;
+
+function startOpeningFragmentAnimation() {
+
+    const first = document.getElementById(
+        "openingFragment"
+    );
+
+    const second = document.getElementById(
+        "openingFragmentNext"
+    );
+
+    const screen = document.getElementById(
+        "loadingScreen"
+    );
+
+    if (!first || !second || !screen) return;
+
+    if (openingFragmentTimer !== null) return;
+
+    // Use all 33 geographic feature images
+
+    const imagePaths = geographicFeatureDefinitions
+        .map(feature => feature.image);
+
+    const loadedImages = [];
+
+    // Preload images
+
+    imagePaths.forEach(path => {
+
+        const image = new Image();
+
+        image.onload = () => {
+            loadedImages.push(path);
+        };
+
+        image.src = path;
+
+    });
+
+    let visibleImage = first;
+    let hiddenImage = second;
+
+    openingFragmentTimer = setInterval(() => {
+
+        // Stop when the opening screen disappears
+
+        if (
+            screen.hidden ||
+            screen.classList.contains("hidden") ||
+            getComputedStyle(screen).display === "none"
+        ) {
+
+            clearInterval(openingFragmentTimer);
+
+            openingFragmentTimer = null;
+
+            return;
+
+        }
+
+        const currentPath = visibleImage.getAttribute(
+            "src"
+        );
+
+        const availableImages = loadedImages.filter(
+            path => path !== currentPath
+        );
+
+        if (!availableImages.length) return;
+
+        const nextPath = availableImages[
+            Math.floor(
+                Math.random() * availableImages.length
+            )
+        ];
+
+        hiddenImage.src = nextPath;
+
+        hiddenImage.style.opacity = "1";
+
+        visibleImage.style.opacity = "0";
+
+        // Exchange the two image layers
+
+        const previousImage = visibleImage;
+
+        visibleImage = hiddenImage;
+
+        hiddenImage = previousImage;
+
+    }, 1000);
+
+}
+
+
+// ========================================
+// STARTING GEOGRAPHIC CLUES
+// ========================================
+
+const minimumOpeningDuration = 5000;
+
+let isSelectingStartingClue = false;
+
+const startingClueLayout = [
+
+    { id: "bright",   x: 18, y: 30 },
+
+    { id: "highland", x: 50, y: 18 },
+
+    { id: "isolated", x: 82, y: 33 },
+
+    { id: "humid",    x: 32, y: 78 },
+
+    { id: "dense",    x: 68, y: 75 }
+
+];
+
+
+// Find a starting settlement with
+// a particularly strong geographic feature
+
+function findStartingSettlement(featureId) {
+
+    const candidates =
+        geographicFeatureIndex.get(featureId);
+
+    if (!candidates || !candidates.length) {
+
+        return null;
+
+    }
+
+    const ranked = candidates
+
+        .filter(candidate =>
+            Number.isFinite(candidate.value)
+        )
+
+        .slice()
+
+        .sort((a, b) => b.value - a.value);
+
+
+    if (!ranked.length) return null;
+
+
+    // Select from the strongest 10%
+
+    const poolSize = Math.max(
+
+        1,
+
+        Math.ceil(ranked.length * 0.1)
+
+    );
+
+    const selected = ranked[
+
+        Math.floor(Math.random() * poolSize)
+
+    ];
+
+    return selected.settlement;
+
+}
+
+
+// Create the clue selection screen
+
+function showStartingClues() {
+
+    const screen =
+        document.getElementById("clueScreen");
+
+    const container =
+        document.getElementById("startingClues");
+
+    container.innerHTML = "";
+
+
+    startingClueLayout.forEach((item, index) => {
+
+        const feature =
+            geographicFeatureDefinitions.find(
+                f => f.id === item.id
+            );
+
+        if (!feature) return;
+
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "startingClue";
+
+        button.style.left = item.x + "%";
+
+        button.style.top = item.y + "%";
+
+        button.style.setProperty(
+
+            "--clueDelay",
+
+            index * 120 + "ms"
+
+        );
+
+
+        const image =
+            document.createElement("img");
+
+        image.src = feature.image;
+
+        image.alt = "";
+
+
+        const label =
+            document.createElement("span");
+
+        label.textContent = feature.name;
+
+
+        button.appendChild(image);
+
+        button.appendChild(label);
+
+
+        button.onclick = () => {
+
+            beginJourneyFromClue(feature.id);
+
+        };
+
+
+        container.appendChild(button);
+
+    });
+
+
+    screen.hidden = false;
+
+    void screen.offsetWidth;
+
+    screen.classList.add("visible");
+
+}
+// Begin the actual journey
+
+async function beginJourneyFromClue(featureId) {
+
+    if (
+        isSelectingStartingClue ||
+        isGeneratingCity
+    ) {
+        return;
+    }
+
+    isSelectingStartingClue = true;
+
+
+    const screen =
+        document.getElementById("clueScreen");
+
+    const buttons =
+        screen.querySelectorAll(".startingClue");
+
+    buttons.forEach(button => {
+
+        button.disabled = true;
+
+    });
+
+
+    try {
+
+        const startingSettlement =
+            findStartingSettlement(featureId);
+
+        if (!startingSettlement) {
+
+            throw new Error(
+                "No starting settlement found"
+            );
+
+        }
+
+
+        // Generate the chosen starting place
+
+        const arrived = await rearrange(
+
+            startingSettlement,
+
+            featureId
+
+        );
+
+        if (!arrived) {
+
+            throw new Error(
+                "Unable to generate starting place"
+            );
+
+        }
+
+
+        // Start recording the journey
+
+        journeyHistory.length = 0;
+
+        journeyCompleted = false;
+
+        recordJourneyStep();
+
+        updateJourneyPanel();
+
+        updateLines();
+
+
+        // Fade into the exploration interface
+
+        screen.classList.remove("visible");
+
+        await waitForSceneTransition(800);
+
+        screen.hidden = true;
+
+
+        console.log(
+
+            "Journey started via:",
+
+            featureId,
+
+            currentSettlement.name
+
+        );
+
+    } catch (error) {
+
+        console.error(
+
+            "Unable to begin journey:",
+
+            error
+
+        );
+
+        alert(
+            "Unable to begin the journey. Please try again."
+        );
+
+    } finally {
+
+        isSelectingStartingClue = false;
+
+        buttons.forEach(button => {
+
+            button.disabled = false;
+
+        });
+
+    }
+
+}
+
+
+async function initializeApp() {
+
+    const openingStartTime = performance.now();
+
+    startOpeningFragmentAnimation();
+
+    try {
+
+        // 1. Load human settlements
+
+        setLoadingMessage(
+            "Loading human settlements..."
+        );
+
+        await waitForLoadingFrame();
+
+        const loaded = await loadSettlements();
+
+        if (!loaded) {
+
+            throw new Error(
+                "Settlement database unavailable"
+            );
+
+        }
+
+
+        // 2. Load precomputed geographic data
+
+        setLoadingMessage(
+            "Preparing geographic connections..."
+        );
+
+        await waitForLoadingFrame();
+
+        const precomputedLoaded =
+            await loadPrecomputedGeographicFeatures();
+
+        if (!precomputedLoaded) {
+
+            console.warn(
+                "Using original geographic calculations."
+            );
+
+            await buildGeographicKeywordDatabase();
+
+        }
+
+
+        // 3. Build geographic feature index
+
+        const featureIndexBuilt =
+            await buildGeographicFeatureIndex();
+
+        if (!featureIndexBuilt) {
+
+            throw new Error(
+                "Failed to build geographic feature index"
+            );
+
+        }
+
+        if (!keywordDatabaseReady) {
+
+            throw new Error(
+                "Keyword database unavailable"
+            );
+
+        }
+
+
+        // 4. Initialize interactions
+
+        initializeDistrictTooltips();
+
+        initializeKeywordClicks();
+
+        initializeJourneyPanel();
+
+
+        // 5. Ensure at least five seconds
+        // of opening animation
+
+        const elapsed =
+            performance.now() - openingStartTime;
+
+        const remaining = Math.max(
+
+            0,
+
+            minimumOpeningDuration - elapsed
+
+        );
+
+        await waitForSceneTransition(remaining);
+
+
+        // 6. Reveal the starting clue screen
+
+        showStartingClues();
+
+        hideLoadingScreen();
+
+
+        console.log(
+
+            "Geographic exploration ready."
+
+        );
+
+    } catch (error) {
+
+        console.error(
+
+            "Application initialization failed:",
+
+            error
+
+        );
+
+
+        // Display errors even though
+        // normal loading progress is hidden
+
+        const progress =
+            document.querySelector(".loadingProgress");
+
+        if (progress) {
+
+            progress.style.display = "block";
+
+        }
+
+        const track =
+            document.querySelector(".loadingTrack");
+
+        if (track) {
+
+            track.style.display = "none";
+
+        }
+
+        setLoadingMessage(
+
+            "Unable to load. Please reload the page."
+
+        );
+
+    }
+
+}
+
+function findSimilarSettlementByFeature(featureId) {
+
+    if (
+        !geographicFeatureIndexReady ||
+        !currentSettlement
+    ) {
+
+        return null;
+
+    }
+
+
+    // Get the current feature
+
+    const currentFeatures =
+        classifyGeographicFeatures(currentSettlement);
+
+    const feature = currentFeatures.find(
+        item => item.id === featureId
+    );
+
+    if (!feature) {
+
+        return null;
+
+    }
+
+    const targetValue = feature.rawValue;
+
+
+    // Get settlements sharing this feature
+
+    const candidates =
+        geographicFeatureIndex.get(featureId);
+
+    if (!candidates || !candidates.length) {
+
+        return null;
+
+    }
+
+
+    // Exclude previously visited settlements
+
+    const visitedIds = new Set(
+
+        journeyHistory.map(step => step.id)
+
+    );
+
+    visitedIds.add(currentSettlement.id);
+
+
+    // Find eligible destinations
+
+    const matches = [];
+
+    for (const candidate of candidates) {
+
+        if (
+            visitedIds.has(candidate.settlement.id)
+        ) {
+
+            continue;
+
+        }
+
+        const distance = Math.abs(
+            candidate.value - targetValue
+        );
+
+        matches.push({
+
+            settlement: candidate.settlement,
+
+            value: candidate.value,
+
+            distance
+
+        });
+
+    }
+
+    if (!matches.length) {
+
+        return null;
+
+    }
+
+
+    // Randomize before sorting
+    // to avoid fixed ordering of identical values
+
+    for (let i = matches.length - 1; i > 0; i--) {
+
+        const j = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        [matches[i], matches[j]] =
+            [matches[j], matches[i]];
+
+    }
+
+
+    // Rank by similarity
+
+    matches.sort(
+        (a, b) => a.distance - b.distance
+    );
+
+
+    // Select randomly from the 30 closest matches
+
+    const topMatches = matches.slice(0, 30);
+
+    const selected = topMatches[
+
+        Math.floor(
+            Math.random() * topMatches.length
+        )
+
+    ];
+
+    return selected;
+
+}
+
+
 initializeApp();
+

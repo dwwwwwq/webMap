@@ -674,3 +674,702 @@ body {
     opacity: 0.4;
     cursor: default;
 }
+
+
+/* ========================================
+   LOADING SCREEN
+   ======================================== */
+
+   #loadingScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    background: #ffffff;
+    color: #242B53;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+}
+
+#loadingScreen.hidden {
+    display: none;
+}
+
+.loadingTitle {
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+.loadingTrack {
+    width: 180px;
+    height: 2px;
+    background: rgba(36, 43, 83, 0.15);
+    overflow: hidden;
+}
+
+.loadingBar {
+    width: 40%;
+    height: 100%;
+    background: #242B53;
+
+    animation: loadingMotion 1.5s
+        ease-in-out infinite;
+}
+
+@keyframes loadingMotion {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(350%);
+    }
+}
+
+#loadingMessage {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+#atlasLockedAttributes {
+    display: none !important;
+}
+
+.atlasSettlementName {
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.atlasSettlementDetail {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: 5px;
+}
+
+.atlasStepNumber {
+    font-size: 16px;
+    width: 36px;
+    height: 36px;
+}
+
+#atlasSummary {
+    font-size: 16px;
+}
+
+.atlasConnectionValue {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #242B53;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+#restartJourneyButton {
+
+    position: fixed !important;
+
+    right: 30px !important;
+    bottom: 30px !important;
+
+    left: auto !important;
+    top: auto !important;
+
+    width: auto !important;
+    margin: 0 !important;
+
+    z-index: 9999;
+
+    padding: 16px 24px;
+
+    background: #242B53;
+    color: #ffffff;
+
+    border: 1px solid #242B53;
+
+    font-family: inherit;
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+#restartJourneyButton:hover {
+    background: #ffffff;
+    color: #242B53;
+}
+
+
+/* ========================================
+   SETTLEMENT COORDINATES
+   ======================================== */
+
+   .settlementCoordinates {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgba(36, 43, 83, 0.7);
+
+    margin-top: 6px;
+    margin-bottom: 20px;
+}
+
+
+/* ========================================
+   SETTLEMENT DATA
+   ======================================== */
+
+.settlementData {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding-top: 16px;
+    padding-bottom: 16px;
+
+    border-top: 1px solid rgba(36, 43, 83, 0.2);
+
+    color: #242B53;
+}
+
+.settlementDataRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+
+    gap: 12px;
+
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.settlementDataRow span {
+    font-weight: 400;
+}
+
+.settlementDataRow strong {
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+#cityInfo > .infoLabel {
+    margin-bottom: 14px;
+}
+
+#cityType {
+    line-height: 1.4;
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.settlementCoordinates {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+.settlementData {
+    gap: 10px;
+}
+
+.settlementDataRow {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.settlementDataRow span,
+.settlementDataRow strong {
+    font-family: inherit !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+}
+
+.settlementDataRow span {
+    font-weight: 400 !important;
+}
+
+.settlementDataRow strong {
+    font-weight: 600 !important;
+    text-align: right;
+}
+
+/* ========================================
+   GEOGRAPHIC FEATURE PIECE SIZE
+======================================== */
+
+.piece {
+    height: auto;
+    transition:
+        left 1.5s,
+        top 1.5s,
+        width 0.8s ease;
+}
+
+
+
+/* ========================================
+   SCENE TRANSITIONS
+======================================== */
+
+#sceneTransitionOverlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    background: #ffffff;
+
+    z-index: 99999;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition: opacity 900ms ease-in-out;
+
+}
+
+#sceneTransitionOverlay.active {
+
+    opacity: 0.65;
+
+    transition: opacity 700ms ease-in-out;
+
+}
+
+#sceneTransitionOverlay.blocking {
+
+    pointer-events: auto;
+
+}
+
+/* ========================================
+   SETTLEMENT INFORMATION FADE IN
+======================================== */
+
+#cityInfo.infoFadeIn #cityType,
+#cityInfo.infoFadeIn .settlementCoordinates,
+#cityInfo.infoFadeIn .settlementData,
+#cityInfo.infoFadeIn #placeAbout {
+    animation: settlementInfoFadeIn 800ms ease-out both;
+}
+
+@keyframes settlementInfoFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   SOMEWHERE, ELSEWHERE — OPENING
+======================================== */
+
+#loadingScreen {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 90000;
+
+    opacity: 1;
+    visibility: visible;
+
+    transition:
+        opacity 900ms ease,
+        visibility 900ms ease;
+}
+
+#loadingScreen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+/* Opening composition */
+
+.openingContent {
+    width: 90%;
+    max-width: 1100px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    transform: translateY(-3vh);
+}
+
+
+/* Geographic fragment */
+
+#openingFragment {
+    display: block;
+
+    width: 180px;
+    height: 180px;
+
+    object-fit: contain;
+
+    margin-bottom: 32px;
+
+    animation: openingFragmentAppear
+        1200ms ease-out both;
+}
+
+@keyframes openingFragmentAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* Project title */
+
+#loadingScreen .loadingTitle {
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: clamp(36px, 6vw, 96px);
+    font-weight: 400;
+
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+
+    color: #2400E8;
+
+    margin: 0 0 28px;
+
+    animation: openingTextAppear
+        1000ms 250ms ease-out both;
+}
+
+
+/* Project introduction */
+
+.openingDescription {
+    font-size: clamp(14px, 1.5vw, 21px);
+
+    font-weight: 400;
+    line-height: 1.65;
+
+    color: #333333;
+
+    max-width: 850px;
+
+    animation: openingTextAppear
+        1000ms 500ms ease-out both;
+}
+
+.openingDescription p {
+    margin: 0;
+}
+
+@keyframes openingTextAppear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Loading progress */
+
+.loadingProgress {
+    width: 320px;
+    max-width: 80%;
+
+    margin-top: 80px;
+
+    animation: openingTextAppear
+        700ms 1000ms ease-out both;
+}
+
+#loadingScreen .loadingTrack {
+    position: relative;
+
+    width: 100%;
+    height: 3px;
+
+    background: #E2DFF5;
+
+    overflow: hidden;
+
+    margin-bottom: 18px;
+}
+
+#loadingScreen .loadingBar {
+    width: 0%;
+    height: 100%;
+
+    background: #2400E8;
+
+    animation: none;
+
+    transition: width 500ms ease;
+}
+
+#loadingMessage {
+    font-size: 13px;
+    font-weight: 400;
+
+    letter-spacing: 0.12em;
+
+    color: #2400E8;
+
+    text-align: center;
+}
+
+/* ========================================
+   OPENING VISUAL REFINEMENT
+======================================== */
+
+#loadingScreen .loadingTitle {
+    letter-spacing: 0.01em;
+    font-size: clamp(36px, 6vw, 96px);
+    margin-bottom: 28px;
+}
+
+.openingDescription {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(16px, 1.7vw, 25px);
+    line-height: 1.6;
+}
+
+.loadingProgress {
+    display: none;
+}
+
+.openingFragmentContainer {
+    position: relative;
+
+    width: 240px;
+    height: 240px;
+
+    margin-bottom: 32px;
+
+    animation: openingFragmentAppear
+        1000ms ease-out both;
+}
+
+#openingFragment,
+#openingFragmentNext {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    margin: 0;
+
+    animation: none;
+
+    transition: opacity 600ms ease-in-out;
+}
+
+#openingFragment {
+    opacity: 1;
+}
+
+#openingFragmentNext {
+    opacity: 0;
+}
+
+/* ========================================
+   STARTING CLUE SELECTION
+======================================== */
+
+#clueScreen {
+    position: fixed;
+    inset: 0;
+
+    background: #ffffff;
+    color: #2400E8;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    z-index: 89999;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 800ms ease,
+        visibility 800ms ease;
+}
+
+#clueScreen[hidden] {
+    display: none;
+}
+
+#clueScreen.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* Small project title */
+
+.clueScreenTitle {
+    position: absolute;
+
+    top: 5vh;
+    left: 5vw;
+
+    font-size: clamp(22px, 2.4vw, 36px);
+    letter-spacing: 0.01em;
+}
+
+
+/* Geographic clue composition */
+
+#startingClues {
+    position: absolute;
+
+    top: 15%;
+    left: 12%;
+
+    width: 76%;
+    height: 65%;
+}
+
+.startingClue {
+    position: absolute;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    transform: translate(-50%, -50%);
+
+    background: transparent;
+    border: none;
+
+    color: #2400E8;
+
+    padding: 0;
+
+    cursor: pointer;
+
+    opacity: 0;
+}
+
+#clueScreen.visible .startingClue {
+    animation: startingClueAppear
+        900ms ease-out both;
+
+    animation-delay: var(--clueDelay, 0ms);
+}
+
+@keyframes startingClueAppear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.startingClue img {
+    width: clamp(100px, 15vw, 240px);
+    height: clamp(100px, 15vw, 240px);
+
+    object-fit: contain;
+
+    transition: transform 350ms ease;
+}
+
+.startingClue:hover img {
+    transform: scale(1.12);
+}
+
+.startingClue span {
+    font-size: clamp(16px, 1.6vw, 24px);
+
+    margin-top: 12px;
+}
+
+.startingClue:disabled {
+    cursor: default;
+}
+
+
+/* Instruction */
+
+.clueInstruction {
+    position: absolute;
+
+    bottom: 8vh;
+    left: 5%;
+
+    width: 90%;
+
+    text-align: center;
+
+    font-size: clamp(16px, 1.8vw, 26px);
+}
+
+#clueScreen.visible .clueInstruction {
+    animation: startingClueAppear
+        1000ms 700ms ease-out both;
+}
+
+/* ========================================
+   HIDE MAIN INTERFACE DURING OPENING
+======================================== */
+
+body:has(#loadingScreen:not(.hidden)) #cityInfo,
+body:has(#loadingScreen:not(.hidden)) #map,
+body:has(#clueScreen:not([hidden])) #cityInfo,
+body:has(#clueScreen:not([hidden])) #map {
+    visibility: hidden;
+}
+
+#clueScreen {
+    opacity: 1;
+
+    transition: none;
+}
+
+#clueScreen:not(.visible) {
+    opacity: 0;
+
+    transition: opacity 800ms ease;
+}

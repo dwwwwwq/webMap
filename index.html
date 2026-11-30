@@ -5,15 +5,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>atlas map</title>
+
+    <title>Somewhere, Elsewhere</title>
+
     <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     >
+
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
+
+    <!-- OPENING AND LOADING SCREEN -->
+
+    <div id="loadingScreen">
+
+        <div class="openingContent">
+
+            <div class="openingFragmentContainer">
+
+                <img
+                    id="openingFragment"
+                    src="images/bright.png"
+                    alt=""
+                >
+            
+                <img
+                    id="openingFragmentNext"
+                    src="images/bright.png"
+                    alt=""
+                >
+            
+            </div>
+
+            <div class="loadingTitle">
+                Somewhere, Elsewhere
+            </div>
+
+            <div class="openingDescription">
+
+                <p>
+                    Every place holds a clue to somewhere else.
+                </p>
+
+            </div>
+
+            <div class="loadingProgress">
+
+                <div class="loadingTrack">
+                    <div class="loadingBar"></div>
+                </div>
+
+                <div id="loadingMessage">
+                    Loading human settlements...
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- STARTING CLUE SELECTION -->
+
+    <div id="clueScreen" hidden>
+
+        <div class="clueScreenTitle">
+            Somewhere, Elsewhere
+        </div>
+
+        <div id="startingClues"></div>
+
+        <div class="clueInstruction">
+            Select a geographic clue. See where it takes you.
+        </div>
+
+    </div>
+
+    <!-- MAIN MAP -->
 
     <button onclick="toggleFrames()">
         Show Frames
@@ -21,58 +92,78 @@
 
     <div id="map"></div>
 
+
+    <!-- HUMAN SETTLEMENT INFORMATION -->
+
     <div id="cityInfo">
 
-        <div class="infoLabel">HUMAN SETTLEMENT</div>
-        <div id="cityType">Generating...</div>
+        <div class="infoLabel">
+            HUMAN SETTLEMENT
+        </div>
 
-        <div class="infoDivider"></div>
+        <div id="cityType">
+            Generating...
+        </div>
 
-        <div id="attributePanel">
 
-            <button class="attributeModule" data-attribute="population">
-                <span class="attributeLabel">POPULATION</span>
-                <span class="attributeValue" id="cityPopulation">--</span>
-            </button>
+        <!-- GEOGRAPHIC COORDINATES -->
 
-            <button class="attributeModule" data-attribute="elevation">
-                <span class="attributeLabel">ELEVATION</span>
-                <span class="attributeValue" id="cityElevation">--</span>
-            </button>
+        <div class="settlementCoordinates">
+            <span id="cityLatitude">--</span>,
+            <span id="cityLongitude">--</span>
+        </div>
 
-            <button class="attributeModule" data-attribute="temperature">
-                <span class="attributeLabel">TEMPERATURE</span>
-                <span class="attributeValue" id="cityTemperature">--</span>
-            </button>
 
-            <button class="attributeModule" data-attribute="precipitation">
-                <span class="attributeLabel">PRECIPITATION</span>
-                <span class="attributeValue" id="cityPrecipitation">--</span>
-            </button>
+        <!-- GEOGRAPHIC DATA -->
 
-            <button class="attributeModule" data-attribute="latitude">
-                <span class="attributeLabel">LATITUDE</span>
-                <span class="attributeValue" id="cityLatitude">--</span>
-            </button>
+        <div class="settlementData">
 
-            <button class="attributeModule" data-attribute="longitude">
-                <span class="attributeLabel">LONGITUDE</span>
-                <span class="attributeValue" id="cityLongitude">--</span>
-            </button>
+            <div class="settlementDataRow">
+                <span>Population</span>
+                <strong id="cityPopulation">--</strong>
+            </div>
 
-            <button class="attributeModule" data-attribute="terrain">
-                <span class="attributeLabel">TOPOGRAPHY</span>
-                <span class="attributeValue" id="cityTerrain">--</span>
-            </button>
+            <div class="settlementDataRow">
+                <span>Elevation</span>
+                <strong id="cityElevation">--</strong>
+            </div>
+
+            <div class="settlementDataRow">
+                <span>Temperature</span>
+                <strong id="cityTemperature">--</strong>
+            </div>
+
+            <div class="settlementDataRow">
+                <span>Precipitation</span>
+                <strong id="cityPrecipitation">--</strong>
+            </div>
+
+            <div class="settlementDataRow">
+                <span>Topography</span>
+                <strong id="cityTerrain">--</strong>
+            </div>
 
         </div>
 
-        <div id="lockingStatus">
-            <div id="pendingCount">Selected: 0 / 3</div>
-            <div id="lockedCount">Locked: 0 / 5</div>
+
+        <!-- LEGACY CONTROLS -->
+
+        <div id="lockingStatus" hidden>
+
+            <div id="pendingCount">
+                Selected: 0 / 3
+            </div>
+
+            <div id="lockedCount">
+                Locked: 0 / 5
+            </div>
+
         </div>
-        
-        <button id="refreshButton">Refresh</button>
+
+        <button id="refreshButton" hidden>
+            Refresh
+        </button>
+
 
         <!-- ABOUT THIS PLACE -->
 
@@ -86,14 +177,17 @@
                 Loading place information...
             </div>
 
-            <a id="placeSource"
-            target="_blank"
-            rel="noopener noreferrer"
-            hidden>
+            <a
+                id="placeSource"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+            >
                 Wikipedia ↗
             </a>
 
         </div>
+
 
         <!-- YOUR JOURNEY -->
 
@@ -113,22 +207,26 @@
 
             </div>
 
-            <button id="endJourneyButton"
-                    type="button"
-                    disabled>
+            <button
+                id="endJourneyButton"
+                type="button"
+                disabled
+            >
                 End Journey →
             </button>
 
         </div>
 
-
     </div>
+
+
+    <!-- GEOGRAPHIC KEYWORD TOOLTIP -->
 
     <div id="districtTooltip"></div>
 
-    
+
     <!-- ========================================
-        PERSONAL ATLAS
+         PERSONAL ATLAS
     ======================================== -->
 
     <div id="atlasScreen" hidden>
@@ -147,23 +245,35 @@
 
             <div id="atlasJourneyList"></div>
 
-            <div id="atlasLockedAttributes"></div>
-
-            <button id="restartJourneyButton">
-                Start a New Journey
-            </button>
+            <div id="atlasLockedAttributes" hidden></div>
 
         </div>
 
+
+        <!-- WORLD MAP -->
+
         <div id="worldMap"></div>
 
+
+        <!-- RESTART BUTTON -->
+
+        <button
+            id="restartJourneyButton"
+            type="button"
+        >
+            Start a New Journey
+        </button>
+
     </div>
+
+
+    <!-- SCRIPTS -->
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script src="script.js"></script>
 
-
 </body>
 
 </html>
+
