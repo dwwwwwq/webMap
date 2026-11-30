@@ -1,26 +1,169 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>atlas map</title>
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>atlas map</title>
+    <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+    <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <button id="framesButton" onclick="event.stopPropagation(); toggleFrames()">Show Frames</button>
-  <div id="map"></div>
-  <div id="cityInfo">
-    <div class="infoLabel">GENERATED CITY</div>
-    <div id="cityType">Generating...</div>
-    <div class="infoDivider"></div>
-    <div class="infoLabel">LOCATION</div><div id="cityCoordinates">--</div>
-    <div class="infoLabel">CITY POPULATION</div><div id="cityPopulation">--</div>
-    <div class="infoLabel">SELECTED DISTRICTS</div><div id="selectedPopulationInfo">--</div>
-    <div class="infoLabel">TERRAIN</div><div id="cityTerrain">--</div>
-    <div class="infoLabel">ANNUAL TEMPERATURE</div><div id="cityTemperature">--</div>
-    <div class="infoLabel">ANNUAL PRECIPITATION</div><div id="cityPrecipitation">--</div>
-  </div>
-  <div id="districtTooltip"></div>
-  <script src="script.js"></script>
+
+    <button onclick="toggleFrames()">
+        Show Frames
+    </button>
+
+    <div id="map"></div>
+
+    <div id="cityInfo">
+
+        <div class="infoLabel">HUMAN SETTLEMENT</div>
+        <div id="cityType">Generating...</div>
+
+        <div class="infoDivider"></div>
+
+        <div id="attributePanel">
+
+            <button class="attributeModule" data-attribute="population">
+                <span class="attributeLabel">POPULATION</span>
+                <span class="attributeValue" id="cityPopulation">--</span>
+            </button>
+
+            <button class="attributeModule" data-attribute="elevation">
+                <span class="attributeLabel">ELEVATION</span>
+                <span class="attributeValue" id="cityElevation">--</span>
+            </button>
+
+            <button class="attributeModule" data-attribute="temperature">
+                <span class="attributeLabel">TEMPERATURE</span>
+                <span class="attributeValue" id="cityTemperature">--</span>
+            </button>
+
+            <button class="attributeModule" data-attribute="precipitation">
+                <span class="attributeLabel">PRECIPITATION</span>
+                <span class="attributeValue" id="cityPrecipitation">--</span>
+            </button>
+
+            <button class="attributeModule" data-attribute="latitude">
+                <span class="attributeLabel">LATITUDE</span>
+                <span class="attributeValue" id="cityLatitude">--</span>
+            </button>
+
+            <button class="attributeModule" data-attribute="longitude">
+                <span class="attributeLabel">LONGITUDE</span>
+                <span class="attributeValue" id="cityLongitude">--</span>
+            </button>
+
+            <button class="attributeModule" data-attribute="terrain">
+                <span class="attributeLabel">TOPOGRAPHY</span>
+                <span class="attributeValue" id="cityTerrain">--</span>
+            </button>
+
+        </div>
+
+        <div id="lockingStatus">
+            <div id="pendingCount">Selected: 0 / 3</div>
+            <div id="lockedCount">Locked: 0 / 5</div>
+        </div>
+        
+        <button id="refreshButton">Refresh</button>
+
+        <!-- ABOUT THIS PLACE -->
+
+        <div id="placeAbout">
+
+            <div class="placeAboutLabel">
+                ABOUT THIS PLACE
+            </div>
+
+            <div id="placeDescription">
+                Loading place information...
+            </div>
+
+            <a id="placeSource"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden>
+                Wikipedia ↗
+            </a>
+
+        </div>
+
+        <!-- YOUR JOURNEY -->
+
+        <div id="journeyPanel">
+
+            <div class="journeyLabel">
+                YOUR JOURNEY
+            </div>
+
+            <div class="journeyCounter">
+
+                <span id="journeyCount">01</span>
+
+                <span class="journeyCountLabel">
+                    Places explored
+                </span>
+
+            </div>
+
+            <button id="endJourneyButton"
+                    type="button"
+                    disabled>
+                End Journey →
+            </button>
+
+        </div>
+
+
+    </div>
+
+    <div id="districtTooltip"></div>
+
+    
+    <!-- ========================================
+        PERSONAL ATLAS
+    ======================================== -->
+
+    <div id="atlasScreen" hidden>
+
+        <div id="atlasSidebar">
+
+            <div class="atlasEyebrow">
+                GEOGRAPHIC EXPLORATION
+            </div>
+
+            <h1>Personal Atlas</h1>
+
+            <div id="atlasSummary"></div>
+
+            <div class="atlasDivider"></div>
+
+            <div id="atlasJourneyList"></div>
+
+            <div id="atlasLockedAttributes"></div>
+
+            <button id="restartJourneyButton">
+                Start a New Journey
+            </button>
+
+        </div>
+
+        <div id="worldMap"></div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="script.js"></script>
+
+
 </body>
+
 </html>
