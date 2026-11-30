@@ -1373,3 +1373,127 @@ body:has(#clueScreen:not([hidden])) #map {
 
     transition: opacity 800ms ease;
 }
+
+/* ========================================
+   PERSONAL ATLAS — ACCENT COLOR
+======================================== */
+
+/* Geographic clues: Via Humid, Via Hilly... */
+
+.atlasJourneyItem:not(:first-child) .atlasSettlementDetail {
+    color: #2400E8;
+}
+
+
+/* Sidebar journey numbers */
+
+.atlasStepNumber {
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
+}
+
+.atlasJourneyItem:hover .atlasStepNumber,
+.atlasJourneyItem.isHighlighted .atlasStepNumber {
+    background-color: #2400E8 !important;
+    color: #ffffff !important;
+}
+
+
+/* World map markers */
+
+.atlasMarker {
+    cursor: pointer;
+
+    transition:
+        background-color 200ms ease,
+        color 200ms ease,
+        border-color 200ms ease;
+}
+
+.atlasMarker:hover,
+.atlasMarker.isHighlighted {
+    background-color: #2400E8 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+
+    box-shadow: 0 0 0 2px #2400E8;
+}
+
+
+/* Restart button */
+
+#restartJourneyButton {
+    transition: background-color 200ms ease;
+}
+
+#restartJourneyButton:hover {
+    background-color: #2400E8;
+}
+
+/* Hide Show Frames button */
+
+button[onclick*="toggleFrames"] {
+    display: none !important;
+}
+
+/* ========================================
+   FEATURE STRENGTH INDICATOR
+======================================== */
+
+.featureStrength {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+.featureStrengthHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    font-size: 12px;
+    color: #242B53;
+
+    margin-bottom: 8px;
+}
+
+.featureStrengthHeader span:last-child {
+    color: #2400E8;
+    font-weight: 500;
+}
+
+.featureStrengthTrack {
+    width: 100%;
+    height: 5px;
+
+    background: rgba(36, 0, 232, 0.12);
+    overflow: hidden;
+}
+
+.featureStrengthFill {
+    height: 100%;
+    background: #2400E8;
+
+    transform-origin: left center;
+    animation: strengthReveal 500ms ease-out both;
+}
+
+.featureStrengthScale {
+    display: flex;
+    justify-content: space-between;
+
+    font-size: 10px;
+    color: #777777;
+
+    margin-top: 5px;
+}
+
+@keyframes strengthReveal {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}

@@ -917,6 +917,44 @@ function initializeDistrictTooltips() {
                     </div>
 
 
+                    ${Number.isFinite(keyword.score) ? `
+
+                        <div class="featureStrength">
+
+                            <div class="featureStrengthHeader">
+
+                                <span>Feature Strength</span>
+
+                                <span>
+                                    ${Math.round(keyword.score)} / 100
+                                </span>
+
+                            </div>
+
+
+                            <div class="featureStrengthTrack">
+
+                                <div
+                                    class="featureStrengthFill"
+                                    style="width: ${Math.max(0, Math.min(100, keyword.score))}%">
+                                </div>
+
+                            </div>
+
+
+                            <div class="featureStrengthScale">
+
+                                <span>Weak</span>
+
+                                <span>Strong</span>
+
+                            </div>
+
+                        </div>
+
+                    ` : ""}
+
+
                     <div class="keywordDescription">
 
                         ${keyword.description}
@@ -932,7 +970,6 @@ function initializeDistrictTooltips() {
                     </div>
 
                 `;
-
 
                 tooltip.style.display = "block";
 
@@ -4871,13 +4908,11 @@ function showPersonalAtlas() {
 
         marker.bindPopup(
             createAtlasPopup(step),
-            { maxWidth: 320 }
-        );
-
-        // Permanent settlement name on hover
-        marker.bindTooltip(
-            escapeAtlasHTML(step.name),
-            { direction: "top" }
+            {
+                maxWidth: 320,
+                autoPan: false,
+                closeButton: false
+            }
         );
 
         // Create sidebar journey item
@@ -4946,6 +4981,67 @@ function showPersonalAtlas() {
             marker.openPopup();
         });
 
+                // ========================================
+        // ATLAS HOVER INTERACTION
+        // ========================================
+
+        function highlightAtlasNode() {
+
+            const markerElement = marker.getElement();
+
+            if (markerElement) {
+
+                markerElement.classList.add(
+                    "isHighlighted"
+                );
+
+            }
+
+            item.classList.add("isHighlighted");
+
+            marker.openPopup();
+
+        }
+
+
+        function unhighlightAtlasNode() {
+
+            const markerElement = marker.getElement();
+
+            if (markerElement) {
+
+                markerElement.classList.remove(
+                    "isHighlighted"
+                );
+
+            }
+
+            item.classList.remove("isHighlighted");
+
+            marker.closePopup();
+
+        }
+
+
+        // Hover over the map number
+
+        marker.on("mouseover", highlightAtlasNode);
+
+        marker.on("mouseout", unhighlightAtlasNode);
+
+
+        // Hover over the sidebar journey item
+
+        item.addEventListener(
+            "mouseenter",
+            highlightAtlasNode
+        );
+
+        item.addEventListener(
+            "mouseleave",
+            unhighlightAtlasNode
+        );
+        
         journeyList.appendChild(item);
     });
 
