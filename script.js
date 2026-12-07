@@ -684,7 +684,7 @@ function initializeDistrictTooltips() {
 
                 const metricLabel =
                     geographicFeatureMetricLabels[
-                        keyword.metric
+                    keyword.metric
                     ] || "";
 
 
@@ -1177,13 +1177,13 @@ function generateTerrainBackground() {
             ny * 3.2,
             terrainSeed + 11
         );
-        
+
         const medium = noise(
             nx * 8.0,
             ny * 8.0,
             terrainSeed + 23
         );
-        
+
         const fine = noise(
             nx * 20.0,
             ny * 20.0,
@@ -1217,7 +1217,7 @@ function generateTerrainBackground() {
     }
 
     // Render continuous grayscale elevation bands
- 
+
     // Render fragmented grayscale terrain
     const cellSize = 10;
 
@@ -1273,8 +1273,8 @@ function generateTerrainBackground() {
             if (randomValue > density) continue;
 
             // Darker fragments at higher elevations
-            
-            
+
+
             const elevationLevel = Math.min(
                 5,
                 Math.floor(normalized * 6)
@@ -1373,11 +1373,11 @@ function generateTerrainBackground() {
     );
 }
 
- // ========================================
- // GEOGRAPHIC KEYWORDS
- // ========================================
+// ========================================
+// GEOGRAPHIC KEYWORDS
+// ========================================
 
- const keywordDefinitions = [
+const keywordDefinitions = [
     { id: "illumination" },
     { id: "aridity" },
     { id: "moisture" }
@@ -2932,11 +2932,11 @@ function createAtlasPopup(step) {
 
             <strong>
                 ${escapeAtlasHTML(
-                    formatAtlasValue(
-                        attribute,
-                        step[attribute]
-                    )
-                )}
+        formatAtlasValue(
+            attribute,
+            step[attribute]
+        )
+    )}
             </strong>
 
         </div>
@@ -3106,20 +3106,20 @@ function showPersonalAtlas() {
                     <div class="atlasConnectionValue">
 
                         ${escapeAtlasHTML(
-                            formatAtlasKeywordValue(
-                                step.keywordId,
-                                step.originValue
-                            )
-                        )}
+            formatAtlasKeywordValue(
+                step.keywordId,
+                step.originValue
+            )
+        )}
 
                         →
 
                         ${escapeAtlasHTML(
-                            formatAtlasKeywordValue(
-                                step.keywordId,
-                                step.destinationValue
-                            )
-                        )}
+            formatAtlasKeywordValue(
+                step.keywordId,
+                step.destinationValue
+            )
+        )}
 
                     </div>
 
@@ -3183,21 +3183,21 @@ function showPersonalAtlas() {
             "mouseleave",
             unhighlightAtlasNode
         );
-        
+
         journeyList.appendChild(item);
     });
 
-// ========================================
-// GEOGRAPHIC CONNECTIONS
-L.polyline(pathCoordinates, {
+    // ========================================
+    // GEOGRAPHIC CONNECTIONS
+    L.polyline(pathCoordinates, {
 
-    color: "#242B53",
-    weight: 2,
-    opacity: 0.8,
-    dashArray: "6, 6",
-    interactive: false
+        color: "#242B53",
+        weight: 2,
+        opacity: 0.8,
+        dashArray: "6, 6",
+        interactive: false
 
-}).addTo(personalAtlasMap);
+    }).addTo(personalAtlasMap);
 
     const restartButton =
         document.getElementById("restartJourneyButton");
@@ -4271,7 +4271,7 @@ async function loadPrecomputedGeographicFeatures() {
             !Array.isArray(data.rows) ||
             data.rows.length !== data.eligibleCount ||
             JSON.stringify(data.columns) !==
-                JSON.stringify(expectedColumns)
+            JSON.stringify(expectedColumns)
         ) {
 
             throw new Error(
@@ -4477,7 +4477,7 @@ async function loadPrecomputedGeographicFeatures() {
         if (
             restored !== data.eligibleCount ||
             geographicKeywordDatabase.size !==
-                data.eligibleCount ||
+            data.eligibleCount ||
             skipped !== 0
         ) {
 
@@ -5214,3 +5214,10 @@ function findSimilarSettlementByFeature(featureId) {
 }
 
 initializeApp();
+
+document.addEventListener("dblclick", () => {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.()
+            .catch(console.error);
+    }
+});
