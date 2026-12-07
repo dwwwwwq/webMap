@@ -1,3 +1,5 @@
+/* Base and map */
+
 body {
     margin: 0;
     background: white;
@@ -13,28 +15,17 @@ body {
 .piece {
     position: absolute;
     width: 150px;
-    height: auto;
     transform: translate(-50%, -50%);
-    transition: left 1.5s, top 1.5s;
     z-index: 2;
     pointer-events: auto;
-
-}
-
-.piece:hover {
-    outline: 2px dashed blue;
-
 }
 
 .piece:hover+.numberLabel {
     display: block;
-
 }
 
 .numberLabel {
     position: absolute;
-    /* transform: translate(100px, -85px); */
-    /* font-size: 64px; */
     font: 36px Arial, sans-serif;
     color: blue;
     z-index: 3;
@@ -61,22 +52,15 @@ body {
     pointer-events: none;
 }
 
-/* ========================================
-   CITY INFORMATION
-======================================== */
+/* Settlement information */
 
 #cityInfo {
     position: fixed;
     top: 45px;
     left: 25px;
-    width: 210px;
-
     z-index: 10;
-    pointer-events: none;
-
     font-family: Arial, sans-serif;
     color: #242B53;
-
     background: rgba(255, 255, 255, 0.88);
     padding: 15px;
 }
@@ -92,7 +76,6 @@ body {
 #cityType {
     font-size: 22px;
     font-weight: bold;
-    margin-top: 5px;
 }
 
 .infoDivider {
@@ -102,33 +85,20 @@ body {
     margin-bottom: 10px;
 }
 
-#cityCoordinates,
-#cityPopulation,
-#selectedPopulationInfo,
-#cityTerrain,
-#cityTemperature,
-#cityPrecipitation {
+#cityCoordinates, #cityPopulation, #selectedPopulationInfo, #cityTerrain, #cityTemperature, #cityPrecipitation {
     font-size: 13px;
     line-height: 1.5;
 }
 
-/* ========================================
-   DISTRICT TOOLTIP
-======================================== */
+/* Feature tooltip */
 
 #districtTooltip {
     position: fixed;
     display: none;
-
     z-index: 20;
-    pointer-events: none;
-
-    width: 190px;
     padding: 14px;
-
     background: rgba(255, 255, 255, 0.96);
     border: 1px solid #242B53;
-
     color: #242B53;
     font-family: Arial, sans-serif;
     font-size: 12px;
@@ -153,11 +123,6 @@ body {
     gap: 10px;
 }
 
-
-/* ========================================
-   GEOGRAPHIC ATTRIBUTE MODULES
-======================================== */
-
 #cityInfo {
     width: 240px;
     pointer-events: auto;
@@ -165,6 +130,8 @@ body {
     overflow-y: auto;
     box-sizing: border-box;
 }
+
+/* Legacy compatibility */
 
 #attributePanel {
     display: grid;
@@ -178,19 +145,14 @@ body {
     flex-direction: column;
     align-items: flex-start;
     justify-content: space-between;
-
     min-width: 0;
     min-height: 64px;
     padding: 10px;
-
     background: rgba(255, 255, 255, 0.8);
     border: 1px solid #242B53;
-
     color: #242B53;
     font-family: Arial, sans-serif;
     text-align: left;
-
-    cursor: pointer;
     transition: background 0.2s;
 }
 
@@ -214,11 +176,9 @@ body {
     width: 100%;
     margin-top: 15px;
     padding: 10px;
-
     background: #242B53;
     color: white;
     border: none;
-
     font-family: Arial, sans-serif;
     cursor: pointer;
 }
@@ -228,10 +188,6 @@ body {
     cursor: wait;
 }
 
-/* ========================================
-   ATTRIBUTE LOCKING
-======================================== */
-
 #lockingStatus {
     margin-top: 15px;
     font-size: 11px;
@@ -239,13 +195,11 @@ body {
     color: #242B53;
 }
 
-/* Selected but not permanently locked */
 .attributeModule.pending {
     background: #dce0eb;
     box-shadow: inset 0 0 0 1px #242B53;
 }
 
-/* Permanently locked */
 .attributeModule.locked {
     background: #242B53;
     color: white;
@@ -267,10 +221,7 @@ body {
     background: #242B53;
 }
 
-
-/* ========================================
-   PERSONAL ATLAS
-======================================== */
+/* Personal Atlas */
 
 #atlasScreen[hidden] {
     display: none;
@@ -280,28 +231,21 @@ body {
     position: fixed;
     inset: 0;
     z-index: 1000;
-
     display: flex;
-
     width: 100vw;
     height: 100vh;
-
     background: #f5f5f3;
     color: #242B53;
-
     font-family: Arial, sans-serif;
 }
 
 #atlasSidebar {
     width: 300px;
     flex-shrink: 0;
-
     padding: 25px;
     box-sizing: border-box;
-
     background: white;
     border-right: 1px solid #242B53;
-
     overflow-y: auto;
 }
 
@@ -318,7 +262,6 @@ body {
 }
 
 #atlasSummary {
-    font-size: 12px;
     line-height: 1.6;
     color: #777;
 }
@@ -340,14 +283,11 @@ body {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-
     width: 100%;
     padding: 15px 0;
-
     background: transparent;
     border: none;
     border-bottom: 1px solid #ddd;
-
     color: #242B53;
     text-align: left;
     cursor: pointer;
@@ -358,30 +298,21 @@ body {
 }
 
 .atlasStepNumber {
-    width: 25px;
-    height: 25px;
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
     background: #242B53;
     color: white;
-
-    font-size: 11px;
 }
 
 .atlasSettlementName {
-    font-size: 15px;
     font-weight: bold;
     margin-bottom: 5px;
 }
 
 .atlasSettlementDetail {
-    font-size: 11px;
-    line-height: 1.6;
     color: #777;
 }
 
@@ -392,33 +323,19 @@ body {
 }
 
 #restartJourneyButton {
-    width: 100%;
-    padding: 12px;
     margin-top: 25px;
-
-    background: #242B53;
-    color: white;
-
-    border: none;
-    cursor: pointer;
 }
-
-/* Map markers */
 
 .atlasMarker {
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: #242B53;
     color: white;
-
     border: 2px solid white;
     border-radius: 50%;
-
     font-size: 12px;
     font-weight: bold;
-
     box-sizing: border-box;
 }
 
@@ -465,18 +382,15 @@ body {
 }
 
 @media (max-width: 650px) {
-
     #atlasScreen {
         flex-direction: column-reverse;
     }
-
     #atlasSidebar {
         width: 100%;
         height: 40%;
         border-right: none;
         border-top: 1px solid #242B53;
     }
-
     #worldMap {
         height: 60%;
     }
@@ -486,16 +400,10 @@ body {
     filter: grayscale(100%) contrast(0.85) brightness(1.08);
 }
 
-
-/* ========================================
-   GEOGRAPHIC KEYWORD TOOLTIP
-   ======================================== */
-
-   #districtTooltip {
+#districtTooltip {
     width: 260px;
     max-width: calc(100vw - 24px);
     box-sizing: border-box;
-    pointer-events: none;
 }
 
 .keywordDescription {
@@ -561,26 +469,17 @@ body {
     display: none !important;
 }
 
-/* ========================================
-   REMOVE OLD LOCKING INTERFACE
-   ======================================== */
+#pendingCount, #lockedCount, #refreshButton {
+    display: none !important;
+}
 
-   #pendingCount,
-   #lockedCount,
-   #refreshButton {
-       display: none !important;
-   }
-   
-   .attributeModule {
-       pointer-events: none;
-       cursor: default !important;
-       opacity: 1 !important;
-   }
+.attributeModule {
+    pointer-events: none;
+    cursor: default !important;
+    opacity: 1 !important;
+}
 
-  
-/* ========================================
-   ABOUT THIS PLACE
-   ======================================== */
+/* Place description */
 
 #placeAbout {
     margin-top: 16px;
@@ -617,12 +516,9 @@ body {
     text-decoration: underline;
 }
 
+/* Journey controls */
 
-/* ========================================
-   YOUR JOURNEY
-   ======================================== */
-
-   #journeyPanel {
+#journeyPanel {
     margin-top: 16px;
     padding-top: 14px;
     border-top: 1px solid rgba(36, 43, 83, 0.2);
@@ -675,24 +571,11 @@ body {
     cursor: default;
 }
 
+/* Opening screen */
 
-/* ========================================
-   LOADING SCREEN
-   ======================================== */
-
-   #loadingScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-
-    background: #ffffff;
+#loadingScreen {
     color: #242B53;
-
-    display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
     gap: 18px;
 }
 
@@ -717,24 +600,16 @@ body {
     width: 40%;
     height: 100%;
     background: #242B53;
-
-    animation: loadingMotion 1.5s
-        ease-in-out infinite;
+    animation: loadingMotion 1.5s ease-in-out infinite;
 }
 
 @keyframes loadingMotion {
     0% {
         transform: translateX(-100%);
     }
-
     100% {
         transform: translateX(350%);
     }
-}
-
-#loadingMessage {
-    font-size: 11px;
-    letter-spacing: 0.5px;
 }
 
 #atlasLockedAttributes {
@@ -773,30 +648,20 @@ body {
 }
 
 #restartJourneyButton {
-
     position: fixed !important;
-
     right: 30px !important;
     bottom: 30px !important;
-
     left: auto !important;
     top: auto !important;
-
     width: auto !important;
     margin: 0 !important;
-
     z-index: 9999;
-
     padding: 16px 24px;
-
     background: #242B53;
     color: #ffffff;
-
     border: 1px solid #242B53;
-
     font-family: inherit;
     font-size: 16px;
-
     cursor: pointer;
 }
 
@@ -805,37 +670,19 @@ body {
     color: #242B53;
 }
 
+/* Settlement data */
 
-/* ========================================
-   SETTLEMENT COORDINATES
-   ======================================== */
-
-   .settlementCoordinates {
-    font-size: 14px;
+.settlementCoordinates {
     font-weight: 400;
-    line-height: 1.5;
     color: rgba(36, 43, 83, 0.7);
-
-    margin-top: 6px;
-    margin-bottom: 20px;
 }
-
-
-/* ========================================
-   SETTLEMENT DATA
-   ======================================== */
 
 .settlementData {
     display: flex;
     flex-direction: column;
-
-    gap: 8px;
-
     padding-top: 16px;
     padding-bottom: 16px;
-
     border-top: 1px solid rgba(36, 43, 83, 0.2);
-
     color: #242B53;
 }
 
@@ -843,20 +690,10 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-
     gap: 12px;
-
-    font-size: 16px;
-    line-height: 1.5;
-}
-
-.settlementDataRow span {
-    font-weight: 400;
 }
 
 .settlementDataRow strong {
-    font-weight: 600;
-    text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
@@ -886,8 +723,7 @@ body {
     line-height: 1.5;
 }
 
-.settlementDataRow span,
-.settlementDataRow strong {
+.settlementDataRow span, .settlementDataRow strong {
     font-family: inherit !important;
     font-size: 14px !important;
     line-height: 1.5 !important;
@@ -902,64 +738,33 @@ body {
     text-align: right;
 }
 
-/* ========================================
-   GEOGRAPHIC FEATURE PIECE SIZE
-======================================== */
-
 .piece {
     height: auto;
-    transition:
-        left 1.5s,
-        top 1.5s,
-        width 0.8s ease;
+    transition: left 1.5s, top 1.5s, width 0.8s ease;
 }
 
-
-
-/* ========================================
-   SCENE TRANSITIONS
-======================================== */
+/* Scene transitions */
 
 #sceneTransitionOverlay {
-
     position: fixed;
-
     inset: 0;
-
     background: #ffffff;
-
     z-index: 99999;
-
     opacity: 0;
-
     pointer-events: none;
-
     transition: opacity 900ms ease-in-out;
-
 }
 
 #sceneTransitionOverlay.active {
-
     opacity: 0.65;
-
     transition: opacity 700ms ease-in-out;
-
 }
 
 #sceneTransitionOverlay.blocking {
-
     pointer-events: auto;
-
 }
 
-/* ========================================
-   SETTLEMENT INFORMATION FADE IN
-======================================== */
-
-#cityInfo.infoFadeIn #cityType,
-#cityInfo.infoFadeIn .settlementCoordinates,
-#cityInfo.infoFadeIn .settlementData,
-#cityInfo.infoFadeIn #placeAbout {
+#cityInfo.infoFadeIn #cityType, #cityInfo.infoFadeIn .settlementCoordinates, #cityInfo.infoFadeIn .settlementData, #cityInfo.infoFadeIn #placeAbout {
     animation: settlementInfoFadeIn 800ms ease-out both;
 }
 
@@ -967,37 +772,24 @@ body {
     from {
         opacity: 0;
     }
-
     to {
         opacity: 1;
     }
 }
 
-/* ========================================
-   SOMEWHERE, ELSEWHERE — OPENING
-======================================== */
-
 #loadingScreen {
     position: fixed;
     inset: 0;
-
     width: 100%;
     height: 100%;
-
     background: #ffffff;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     z-index: 90000;
-
     opacity: 1;
     visibility: visible;
-
-    transition:
-        opacity 900ms ease,
-        visibility 900ms ease;
+    transition: opacity 900ms ease, visibility 900ms ease;
 }
 
 #loadingScreen.hidden {
@@ -1006,37 +798,25 @@ body {
     pointer-events: none;
 }
 
-
 /* Opening composition */
 
 .openingContent {
     width: 90%;
     max-width: 1100px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
     text-align: center;
-
     transform: translateY(-3vh);
 }
 
-
-/* Geographic fragment */
-
 #openingFragment {
     display: block;
-
     width: 180px;
     height: 180px;
-
     object-fit: contain;
-
     margin-bottom: 32px;
-
-    animation: openingFragmentAppear
-        1200ms ease-out both;
+    animation: openingFragmentAppear 1200ms ease-out both;
 }
 
 @keyframes openingFragmentAppear {
@@ -1044,48 +824,26 @@ body {
         opacity: 0;
         transform: scale(0.9);
     }
-
     to {
         opacity: 1;
         transform: scale(1);
     }
 }
 
-
-/* Project title */
-
 #loadingScreen .loadingTitle {
     font-family: Arial, Helvetica, sans-serif;
-
-    font-size: clamp(36px, 6vw, 96px);
     font-weight: 400;
-
-    letter-spacing: -0.055em;
     line-height: 1.1;
-
     color: #2400E8;
-
     margin: 0 0 28px;
-
-    animation: openingTextAppear
-        1000ms 250ms ease-out both;
+    animation: openingTextAppear 1000ms 250ms ease-out both;
 }
 
-
-/* Project introduction */
-
 .openingDescription {
-    font-size: clamp(14px, 1.5vw, 21px);
-
     font-weight: 400;
-    line-height: 1.65;
-
     color: #333333;
-
     max-width: 850px;
-
-    animation: openingTextAppear
-        1000ms 500ms ease-out both;
+    animation: openingTextAppear 1000ms 500ms ease-out both;
 }
 
 .openingDescription p {
@@ -1097,64 +855,43 @@ body {
         opacity: 0;
         transform: translateY(8px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-
-/* Loading progress */
-
 .loadingProgress {
     width: 320px;
     max-width: 80%;
-
     margin-top: 80px;
-
-    animation: openingTextAppear
-        700ms 1000ms ease-out both;
+    animation: openingTextAppear 700ms 1000ms ease-out both;
 }
 
 #loadingScreen .loadingTrack {
     position: relative;
-
     width: 100%;
     height: 3px;
-
     background: #E2DFF5;
-
     overflow: hidden;
-
     margin-bottom: 18px;
 }
 
 #loadingScreen .loadingBar {
     width: 0%;
     height: 100%;
-
     background: #2400E8;
-
     animation: none;
-
     transition: width 500ms ease;
 }
 
 #loadingMessage {
     font-size: 13px;
     font-weight: 400;
-
     letter-spacing: 0.12em;
-
     color: #2400E8;
-
     text-align: center;
 }
-
-/* ========================================
-   OPENING VISUAL REFINEMENT
-======================================== */
 
 #loadingScreen .loadingTitle {
     letter-spacing: 0.01em;
@@ -1174,30 +911,20 @@ body {
 
 .openingFragmentContainer {
     position: relative;
-
     width: 240px;
     height: 240px;
-
     margin-bottom: 32px;
-
-    animation: openingFragmentAppear
-        1000ms ease-out both;
+    animation: openingFragmentAppear 1000ms ease-out both;
 }
 
-#openingFragment,
-#openingFragmentNext {
+#openingFragment, #openingFragmentNext {
     position: absolute;
     inset: 0;
-
     width: 100%;
     height: 100%;
-
     object-fit: contain;
-
     margin: 0;
-
     animation: none;
-
     transition: opacity 600ms ease-in-out;
 }
 
@@ -1209,28 +936,17 @@ body {
     opacity: 0;
 }
 
-/* ========================================
-   STARTING CLUE SELECTION
-======================================== */
+/* Starting clue selection */
 
 #clueScreen {
     position: fixed;
     inset: 0;
-
     background: #ffffff;
     color: #2400E8;
-
     font-family: Arial, Helvetica, sans-serif;
-
     z-index: 89999;
-
-    opacity: 0;
     visibility: hidden;
     pointer-events: none;
-
-    transition:
-        opacity 800ms ease,
-        visibility 800ms ease;
 }
 
 #clueScreen[hidden] {
@@ -1243,57 +959,38 @@ body {
     pointer-events: auto;
 }
 
-
-/* Small project title */
-
 .clueScreenTitle {
     position: absolute;
-
     top: 5vh;
     left: 5vw;
-
     font-size: clamp(22px, 2.4vw, 36px);
     letter-spacing: 0.01em;
 }
 
-
-/* Geographic clue composition */
-
 #startingClues {
     position: absolute;
-
     top: 15%;
     left: 12%;
-
     width: 76%;
     height: 65%;
 }
 
 .startingClue {
     position: absolute;
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
     transform: translate(-50%, -50%);
-
     background: transparent;
     border: none;
-
     color: #2400E8;
-
     padding: 0;
-
     cursor: pointer;
-
     opacity: 0;
 }
 
 #clueScreen.visible .startingClue {
-    animation: startingClueAppear
-        900ms ease-out both;
-
+    animation: startingClueAppear 900ms ease-out both;
     animation-delay: var(--clueDelay, 0ms);
 }
 
@@ -1301,7 +998,6 @@ body {
     from {
         opacity: 0;
     }
-
     to {
         opacity: 1;
     }
@@ -1310,9 +1006,7 @@ body {
 .startingClue img {
     width: clamp(100px, 15vw, 240px);
     height: clamp(100px, 15vw, 240px);
-
     object-fit: contain;
-
     transition: transform 350ms ease;
 }
 
@@ -1322,7 +1016,6 @@ body {
 
 .startingClue span {
     font-size: clamp(16px, 1.6vw, 24px);
-
     margin-top: 12px;
 }
 
@@ -1330,98 +1023,59 @@ body {
     cursor: default;
 }
 
-
-/* Instruction */
-
 .clueInstruction {
     position: absolute;
-
     bottom: 8vh;
     left: 5%;
-
     width: 90%;
-
     text-align: center;
-
     font-size: clamp(16px, 1.8vw, 26px);
 }
 
 #clueScreen.visible .clueInstruction {
-    animation: startingClueAppear
-        1000ms 700ms ease-out both;
+    animation: startingClueAppear 1000ms 700ms ease-out both;
 }
 
-/* ========================================
-   HIDE MAIN INTERFACE DURING OPENING
-======================================== */
-
-body:has(#loadingScreen:not(.hidden)) #cityInfo,
-body:has(#loadingScreen:not(.hidden)) #map,
-body:has(#clueScreen:not([hidden])) #cityInfo,
-body:has(#clueScreen:not([hidden])) #map {
+body:has(#loadingScreen:not(.hidden)) #cityInfo, body:has(#loadingScreen:not(.hidden)) #map, body:has(#clueScreen:not([hidden])) #cityInfo, body:has(#clueScreen:not([hidden])) #map {
     visibility: hidden;
 }
 
 #clueScreen {
     opacity: 1;
-
     transition: none;
 }
 
 #clueScreen:not(.visible) {
     opacity: 0;
-
     transition: opacity 800ms ease;
 }
 
-/* ========================================
-   PERSONAL ATLAS — ACCENT COLOR
-======================================== */
-
-/* Geographic clues: Via Humid, Via Hilly... */
+/* Atlas accent interactions */
 
 .atlasJourneyItem:not(:first-child) .atlasSettlementDetail {
     color: #2400E8;
 }
 
-
-/* Sidebar journey numbers */
-
 .atlasStepNumber {
-    transition:
-        background-color 200ms ease,
-        color 200ms ease;
+    transition: background-color 200ms ease, color 200ms ease;
 }
 
-.atlasJourneyItem:hover .atlasStepNumber,
-.atlasJourneyItem.isHighlighted .atlasStepNumber {
+.atlasJourneyItem:hover .atlasStepNumber, .atlasJourneyItem.isHighlighted .atlasStepNumber {
     background-color: #2400E8 !important;
     color: #ffffff !important;
 }
-
-
-/* World map markers */
 
 .atlasMarker {
     cursor: pointer;
-
-    transition:
-        background-color 200ms ease,
-        color 200ms ease,
-        border-color 200ms ease;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 
-.atlasMarker:hover,
-.atlasMarker.isHighlighted {
+.atlasMarker:hover, .atlasMarker.isHighlighted {
     background-color: #2400E8 !important;
     color: #ffffff !important;
     border-color: #ffffff !important;
-
     box-shadow: 0 0 0 2px #2400E8;
 }
-
-
-/* Restart button */
 
 #restartJourneyButton {
     transition: background-color 200ms ease;
@@ -1431,15 +1085,11 @@ body:has(#clueScreen:not([hidden])) #map {
     background-color: #2400E8;
 }
 
-/* Hide Show Frames button */
-
 button[onclick*="toggleFrames"] {
     display: none !important;
 }
 
-/* ========================================
-   FEATURE STRENGTH INDICATOR
-======================================== */
+/* Feature strength */
 
 .featureStrength {
     margin-top: 16px;
@@ -1450,10 +1100,8 @@ button[onclick*="toggleFrames"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     font-size: 12px;
     color: #242B53;
-
     margin-bottom: 8px;
 }
 
@@ -1465,7 +1113,6 @@ button[onclick*="toggleFrames"] {
 .featureStrengthTrack {
     width: 100%;
     height: 5px;
-
     background: rgba(36, 0, 232, 0.12);
     overflow: hidden;
 }
@@ -1473,7 +1120,6 @@ button[onclick*="toggleFrames"] {
 .featureStrengthFill {
     height: 100%;
     background: #2400E8;
-
     transform-origin: left center;
     animation: strengthReveal 500ms ease-out both;
 }
@@ -1481,10 +1127,8 @@ button[onclick*="toggleFrames"] {
 .featureStrengthScale {
     display: flex;
     justify-content: space-between;
-
     font-size: 10px;
     color: #777777;
-
     margin-top: 5px;
 }
 
@@ -1492,8 +1136,29 @@ button[onclick*="toggleFrames"] {
     from {
         transform: scaleX(0);
     }
-
     to {
         transform: scaleX(1);
     }
+}
+
+/* Feature hover */
+
+#map img {
+    scale: 1;
+    transform-origin: center center;
+    transition: scale 0.3s ease;
+    outline: none !important;
+    border: none !important;
+    cursor: pointer;
+}
+
+#map img:hover {
+    scale: 1.15;
+    outline: none !important;
+    border: none !important;
+    z-index: 20;
+}
+
+#districtTooltip {
+    pointer-events: none;
 }
