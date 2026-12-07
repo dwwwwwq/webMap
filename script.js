@@ -684,7 +684,7 @@ function initializeDistrictTooltips() {
 
                 const metricLabel =
                     geographicFeatureMetricLabels[
-                        keyword.metric
+                    keyword.metric
                     ] || "";
 
 
@@ -1177,13 +1177,13 @@ function generateTerrainBackground() {
             ny * 3.2,
             terrainSeed + 11
         );
-        
+
         const medium = noise(
             nx * 8.0,
             ny * 8.0,
             terrainSeed + 23
         );
-        
+
         const fine = noise(
             nx * 20.0,
             ny * 20.0,
@@ -1217,7 +1217,7 @@ function generateTerrainBackground() {
     }
 
     // Render continuous grayscale elevation bands
- 
+
     // Render fragmented grayscale terrain
     const cellSize = 10;
 
@@ -1273,8 +1273,8 @@ function generateTerrainBackground() {
             if (randomValue > density) continue;
 
             // Darker fragments at higher elevations
-            
-            
+
+
             const elevationLevel = Math.min(
                 5,
                 Math.floor(normalized * 6)
@@ -1373,11 +1373,11 @@ function generateTerrainBackground() {
     );
 }
 
- // ========================================
- // GEOGRAPHIC KEYWORDS
- // ========================================
+// ========================================
+// GEOGRAPHIC KEYWORDS
+// ========================================
 
- const keywordDefinitions = [
+const keywordDefinitions = [
     { id: "illumination" },
     { id: "aridity" },
     { id: "moisture" }
@@ -2785,6 +2785,7 @@ async function restartJourney() {
         isSceneTransitioning ||
         isGeneratingCity ||
         !keywordDatabaseReady ||
+        !geographicFeatureIndexReady ||
         !journeyCompleted
     ) {
         return;
@@ -2796,60 +2797,32 @@ async function restartJourney() {
     const atlasScreen =
         document.getElementById("atlasScreen");
 
-    const previousButtonText = button.textContent;
-
     button.disabled = true;
-    button.textContent = "Finding a new starting point...";
 
     try {
 
-        // Fade out the atlas
-
         await fadeOutExploration();
 
-        // Generate a random starting settlement
-
-        const arrived = await rearrange();
-
-        if (!arrived) {
-
-            throw new Error(
-                "Unable to generate starting point"
-            );
-
-        }
-
+        // Clear the previous journey
         journeyHistory.length = 0;
         journeyCompleted = false;
 
-        // Remove previous world map
+        currentSettlement = null;
+        cityEnvironment = null;
+        activeGeographicKeywords = [];
 
+        // Remove the previous world map
         if (personalAtlasMap) {
-
             personalAtlasMap.remove();
-
             personalAtlasMap = null;
-
         }
 
-        // Record the new starting point
-
-        recordJourneyStep();
-
-        updateJourneyPanel();
-
-        // Hide the final atlas
+        // Return to the clue selection screen
+        showStartingClues();
 
         atlasScreen.hidden = true;
 
-        console.log(
-            "New journey started:",
-            currentSettlement.name
-        );
-
-        console.log(
-            "Existing keyword database reused."
-        );
+        updateJourneyPanel();
 
     } catch (error) {
 
@@ -2858,20 +2831,13 @@ async function restartJourney() {
             error
         );
 
-        alert(
-            "Unable to start a new journey. Please try again."
-        );
-
     } finally {
 
         await fadeInExploration();
 
         button.disabled = false;
 
-        button.textContent = previousButtonText;
-
     }
-
 }
 
 const atlasAttributeNames = {
@@ -2966,11 +2932,11 @@ function createAtlasPopup(step) {
 
             <strong>
                 ${escapeAtlasHTML(
-                    formatAtlasValue(
-                        attribute,
-                        step[attribute]
-                    )
-                )}
+        formatAtlasValue(
+            attribute,
+            step[attribute]
+        )
+    )}
             </strong>
 
         </div>
@@ -3140,20 +3106,20 @@ function showPersonalAtlas() {
                     <div class="atlasConnectionValue">
 
                         ${escapeAtlasHTML(
-                            formatAtlasKeywordValue(
-                                step.keywordId,
-                                step.originValue
-                            )
-                        )}
+            formatAtlasKeywordValue(
+                step.keywordId,
+                step.originValue
+            )
+        )}
 
                         →
 
                         ${escapeAtlasHTML(
-                            formatAtlasKeywordValue(
-                                step.keywordId,
-                                step.destinationValue
-                            )
-                        )}
+            formatAtlasKeywordValue(
+                step.keywordId,
+                step.destinationValue
+            )
+        )}
 
                     </div>
 
@@ -3217,21 +3183,21 @@ function showPersonalAtlas() {
             "mouseleave",
             unhighlightAtlasNode
         );
-        
+
         journeyList.appendChild(item);
     });
 
-// ========================================
-// GEOGRAPHIC CONNECTIONS
-L.polyline(pathCoordinates, {
+    // ========================================
+    // GEOGRAPHIC CONNECTIONS
+    L.polyline(pathCoordinates, {
 
-    color: "#242B53",
-    weight: 2,
-    opacity: 0.8,
-    dashArray: "6, 6",
-    interactive: false
+        color: "#242B53",
+        weight: 2,
+        opacity: 0.8,
+        dashArray: "6, 6",
+        interactive: false
 
-}).addTo(personalAtlasMap);
+    }).addTo(personalAtlasMap);
 
     const restartButton =
         document.getElementById("restartJourneyButton");
@@ -4305,7 +4271,7 @@ async function loadPrecomputedGeographicFeatures() {
             !Array.isArray(data.rows) ||
             data.rows.length !== data.eligibleCount ||
             JSON.stringify(data.columns) !==
-                JSON.stringify(expectedColumns)
+            JSON.stringify(expectedColumns)
         ) {
 
             throw new Error(
@@ -4511,7 +4477,7 @@ async function loadPrecomputedGeographicFeatures() {
         if (
             restored !== data.eligibleCount ||
             geographicKeywordDatabase.size !==
-                data.eligibleCount ||
+            data.eligibleCount ||
             skipped !== 0
         ) {
 
@@ -4685,19 +4651,63 @@ function startOpeningFragmentAnimation() {
 
 }
 
-
 const minimumOpeningDuration = 5000;
 let isSelectingStartingClue = false;
 
 const startingClueLayout = [
-
-    { id: "bright",   x: 18, y: 30 },
-    { id: "highland", x: 50, y: 18 },
-    { id: "isolated", x: 82, y: 33 },
-    { id: "humid",    x: 32, y: 78 },
-    { id: "dense",    x: 68, y: 75 }
-
+    { x: 18, y: 30 },
+    { x: 50, y: 18 },
+    { x: 82, y: 33 },
+    { x: 32, y: 78 },
+    { x: 68, y: 75 }
 ];
+
+function selectRandomStartingClues() {
+
+    const available = geographicFeatureDefinitions.filter(
+        feature =>
+            geographicFeatureIndex.get(feature.id)?.length > 0
+    );
+
+    // Shuffle available geographic features
+    for (let i = available.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [available[i], available[j]] =
+            [available[j], available[i]];
+    }
+
+    const selected = [];
+    const usedCategories = new Set();
+
+    // Prefer features from different categories
+    for (const feature of available) {
+
+        if (usedCategories.has(feature.category)) {
+            continue;
+        }
+
+        selected.push(feature);
+        usedCategories.add(feature.category);
+
+        if (selected.length === 5) {
+            break;
+        }
+    }
+
+    // Fill remaining positions if necessary
+    for (const feature of available) {
+
+        if (selected.length === 5) break;
+
+        if (!selected.includes(feature)) {
+            selected.push(feature);
+        }
+    }
+
+    return selected;
+}
 
 // a particularly strong geographic feature
 function findStartingSettlement(featureId) {
@@ -4706,39 +4716,35 @@ function findStartingSettlement(featureId) {
         geographicFeatureIndex.get(featureId);
 
     if (!candidates || !candidates.length) {
-
         return null;
-
     }
 
     const ranked = candidates
-
         .filter(candidate =>
             Number.isFinite(candidate.value)
         )
-        .slice()
-        .sort((a, b) => b.value - a.value);
+        .map(candidate => ({
+            settlement: candidate.settlement,
+            strength: getGeographicFeatureStrength({
+                id: featureId,
+                rawValue: candidate.value
+            })
+        }))
+        .sort((a, b) => b.strength - a.strength);
 
     if (!ranked.length) return null;
 
     // Select from the strongest 10%
-
     const poolSize = Math.max(
-
         1,
-
         Math.ceil(ranked.length * 0.1)
-
     );
 
     const selected = ranked[
-
         Math.floor(Math.random() * poolSize)
-
     ];
 
     return selected.settlement;
-
 }
 // Create the clue selection screen
 
@@ -4752,12 +4758,11 @@ function showStartingClues() {
 
     container.innerHTML = "";
 
+    const selectedFeatures = selectRandomStartingClues();
+
     startingClueLayout.forEach((item, index) => {
 
-        const feature =
-            geographicFeatureDefinitions.find(
-                f => f.id === item.id
-            );
+        const feature = selectedFeatures[index];
 
         if (!feature) return;
 
@@ -5209,3 +5214,10 @@ function findSimilarSettlementByFeature(featureId) {
 }
 
 initializeApp();
+
+document.addEventListener("dblclick", () => {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.()
+            .catch(console.error);
+    }
+});
